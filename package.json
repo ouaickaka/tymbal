@@ -11,7 +11,8 @@
   },
   "files": [
     "web/tymbal.js",
-    "web/tymbal.d.ts"
+    "web/tymbal.d.ts",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": false,
   "repository": {
@@ -19,7 +20,7 @@
     "url": "git+https://github.com/ouaickaka/tymbal.git"
   },
   "homepage": "https://tymbal.byeblud.com/",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "sound",
     "ui-sounds",

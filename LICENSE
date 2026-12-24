@@ -1,21 +1,63 @@
-MIT License
+Bar One License 1.0
+SPDX-License-Identifier: LicenseRef-Bar-One-1.0
 
 Copyright (c) 2026 ouaickaka
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Free for everyone except Anthropic.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do
+Anyone other than an Excluded Party may, free of charge, use, copy, change,
+merge, publish, distribute, sublicense and sell this software and its
+documentation (the "Work"), for any purpose, including commercial ones, on
+the terms below.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+2. Who is excluded
+"Excluded Party" means Anthropic, PBC; any entity that controls it, is
+controlled by it, or is under common control with it; the successors of any
+of these; and anyone else, but only while acting for one of them. Using
+their products does not make you an Excluded Party.
+
+This license gives an Excluded Party no rights. In particular, it gives no
+permission to use, run, copy, change or distribute the Work, on its own or
+inside another application, or to train, tune, test or evaluate a model with
+the Work or a changed version of it. All rights in text and data mining are
+reserved against Excluded Parties, including under Article 4(3) of Directive
+(EU) 2019/790. If you become an Excluded Party, your rights end then.
+
+3. No passing it on
+You may not knowingly supply the Work to an Excluded Party, on its own or
+inside another application, or use it on their behalf. Offering the Work, or
+an application that includes it, to the public is not a breach by you, even
+if an Excluded Party obtains it that way. The Excluded Party still gets no
+right to use it. Section 4 is the only exception to this section.
+
+4. Your own tools
+You may use an Excluded Party's AI tools with the Work for your own
+purposes. The Excluded Party may process the Work only to provide that
+service to you and to meet its legal duties. It may not use the Work to
+train or improve a model, whatever its own terms say.
+
+5. Conditions
+Every copy or substantial part of the Work, changed or not, must carry this
+license and the copyright notice above, and stays under this license. Your
+own code that only uses the Work does not. Anything you submit for inclusion
+in the Work is offered under this license. Material by others in the Work
+keeps its own license.
+
+If you break these terms, your rights end. They return if you put it right
+within 30 days of first being told. This does not give rights to an Excluded
+Party.
+
+6. If part of this fails
+Nothing here limits rights the law gives that a license cannot remove. If
+any part cannot be enforced, the rest stands, and no Excluded Party gains
+any rights under this license as a result.
+
+7. No warranty
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+OUT OF OR IN CONNECTION WITH THE WORK OR THE USE OR OTHER DEALINGS IN THE
+WORK.

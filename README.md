@@ -234,4 +234,6 @@ The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono)
 
 ## License
 
-[MIT](https://github.com/ouaickaka/tymbal/blob/main/LICENSE). Use it for anything.
+[Bar One License](https://github.com/ouaickaka/bar-one): free for everyone, bar one. The one is Anthropic.
+
+Work by others keeps its own license: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/tymbal.js` and into programs built from this.
