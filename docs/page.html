@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>tymbal: sounds for terminal apps</title>
-<meta name="description" content="Fifteen interface sounds for terminal apps, written in Blood. Hear them, and see which fits which moment.">
+<title>tymbal: sounds for terminal apps and websites</title>
+<meta name="description" content="Fifteen interface sounds for terminal apps and websites, written in Blood. Hear them, and see which fits which moment.">
 <style>
 @font-face { font-family: "Blood Mono"; src: url("fonts/BloodMono.woff2") format("woff2"); font-display: swap; }
 :root {
@@ -148,7 +148,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
       <path d="M64 0h34v13h-10v47h-14v-47h-10zM101 0h14l6 21 6-21h14l-13 36v24h-14v-24zM145 60v-60h14l9 26 9-26h14v60h-13v-31l-7 20h-6l-7-20v31z"/>
       <path fill-rule="evenodd" d="M196 0h23l7 7v18l-5 5 5 5v18l-7 7h-23zM209 12v12h5v-12zM209 36v12h5v-12zM231 60l9-60h13l9 60h-13l-1.3-10h-4.4l-1.3 10zM244.5 39h4l-2-17z"/>
       <path d="M265 0h13v47h14v13h-27z"/></g></svg></h1>
-    <p class="lead">interface sounds for terminal apps, written in Blood.<br>
+    <p class="lead">interface sounds for terminal apps and websites, written in Blood.<br>
       <strong>fifteen cues</strong>, one for each thing an app does. <strong>no recordings</strong>: each is made when it is needed. bring <strong>your own set</strong> if you like.</p>
     <p class="why">a tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.</p>
     <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a></p>
@@ -157,15 +157,15 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
   </header>
   <main>
     <section id="hear-them">
-      <div class="side"><h2>Hear them</h2><p>press one. each drawing is how loud the cue is over time.</p></div>
+      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p></div>
       <div class="main">
         <div class="bends">
-          <fieldset class="weight" aria-label="How much it matters">
+          <fieldset class="weight" data-tymbal="select" data-tymbal-weight="subtle" aria-label="How much it matters">
             <label><input type="radio" name="weight" value="subtle"><span>Subtle</span></label>
             <label><input type="radio" name="weight" value="normal" checked><span>Normal</span></label>
             <label><input type="radio" name="weight" value="strong"><span>Strong</span></label>
           </fieldset>
-          <label class="back"><input type="checkbox" id="back">back, for select, toggle and navigate</label>
+          <label class="back" data-tymbal="toggle" data-tymbal-weight="subtle"><input type="checkbox" id="back">back, for select, toggle and navigate</label>
         </div>
         <ul class="cues"><!--CUES--></ul>
         <p class="quiet" role="status" id="trouble"></p>
@@ -174,42 +174,19 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <!--BODY-->
   </main>
 </div>
-<script type="application/json" id="sounds"><!--SOUNDS--></script>
-<script>
-const packed = JSON.parse(document.getElementById('sounds').textContent);
-const ready = new Map();
-let audio, ear;
+<script type="module">
+<!--ENGINE-->
 
-function sound(name) {
-  if (!ready.has(name)) {
-    const bytes = Uint8Array.from(atob(packed[name]), c => c.charCodeAt(0));
-    ready.set(name, audio.decodeAudioData(bytes.buffer));
-  }
-  return ready.get(name);
-}
+let ear;
+const trouble = document.getElementById('trouble');
 
-async function play(name) {
-  const trouble = document.getElementById('trouble');
-  try {
-    if (!audio) {
-      audio = new AudioContext({ latencyHint: 'interactive' });
-      ear = audio.createAnalyser();
-      ear.fftSize = 1024;
-      ear.connect(audio.destination);
-    }
-    if (audio.state !== 'running') await audio.resume();
-    const source = audio.createBufferSource();
-    source.buffer = await sound(name);
-    // Typing differs a little every time, as it does in an app.
-    if (name.startsWith('type')) source.playbackRate.value = 0.97 + Math.random() * 0.06;
-    source.connect(ear);
-    source.start();
-    wake();
-    trouble.textContent = '';
-  } catch {
-    trouble.textContent = 'This browser could not play the sound.';
-  }
+/** Plays a cue, and lets the cicada hear it. */
+async function sing(cue, how) {
+  ear ??= tymbal.listen(context => { const a = context.createAnalyser(); a.fftSize = 1024; return a; });
+  trouble.textContent = ear ? '' : 'This browser cannot play sound.';
+  if (await tymbal.play(cue, how)) wake();
 }
+tymbal.bind();
 
 function light(button) {
   const lit = button.querySelector('.lit');
@@ -222,17 +199,12 @@ function light(button) {
   else lit.animate([{ clipPath: 'inset(-10% 100% -10% 0)', opacity: 1 }, { clipPath: full, opacity: 1, offset: 0.8 }, { clipPath: full, opacity: 0 }], long / 0.8);
 }
 
-const bends = new Set(['select', 'toggle', 'navigate']);
 document.addEventListener('click', event => {
-  const card = event.target.closest('[data-cue]');
+  const card = event.target.closest('[data-cue]'), mini = event.target.closest('[data-play]');
   if (card) {
-    const cue = card.dataset.cue;
-    const weight = document.querySelector('[name=weight]:checked').value;
-    play(`${cue}-${weight}${document.getElementById('back').checked && bends.has(cue) ? '-back' : ''}`);
+    sing(card.dataset.cue, { weight: document.querySelector('[name=weight]:checked').value, way: document.getElementById('back').checked ? 'back' : 'forward' });
     light(card);
-  }
-  const mini = event.target.closest('[data-play]');
-  if (mini) play(mini.dataset.play);
+  } else if (mini) sing(mini.dataset.play, { weight: mini.dataset.weight, set: mini.dataset.set });
 });
 
 const timers = new WeakMap();
@@ -240,7 +212,7 @@ let last = '';
 async function copy(button, target) {
   const tip = button.nextElementSibling;
   let message;
-  try { await navigator.clipboard.writeText(target.innerText.trim()); message = 'Copied'; } catch { message = 'Copy failed'; }
+  try { await navigator.clipboard.writeText(target.innerText.trim()); message = 'Copied'; sing('success', { weight: 'subtle' }); } catch { message = 'Copy failed'; }
   if (message === last) message += '\u00A0';
   last = message;
   clearTimeout(timers.get(button));
@@ -368,7 +340,7 @@ measure();
 new ResizeObserver(() => { if (size()) paint(); }).observe(canvas);
 const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
 let song = 0;
-document.querySelector('.cicada').addEventListener('click', () => play(`${songs[song++ % songs.length]}-midge`));
+document.querySelector('.cicada').addEventListener('click', () => sing(songs[song++ % songs.length], { set: 'midge' }));
 </script>
 </body>
 </html>

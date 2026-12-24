@@ -1,0 +1,12 @@
+{
+  "name": "tymbal",
+  "version": "0.1.0",
+  "description": "Interface sounds for the web and the terminal, made by the same Blood code. No recordings, no dependencies.",
+  "type": "module",
+  "exports": { ".": { "types": "./web/tymbal.d.ts", "default": "./web/tymbal.js" } },
+  "files": ["web/tymbal.js", "web/tymbal.d.ts"],
+  "sideEffects": false,
+  "repository": "github:ouaickaka/tymbal",
+  "homepage": "https://ouaickaka.github.io/tymbal/",
+  "license": "MIT"
+}

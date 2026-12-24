@@ -1,0 +1,11 @@
+/// tymbal for a browser. Only the part that makes samples: `tymbal.js` does the playing.
+Package {
+    name: "tymbal-web"
+    version: "0.1.0"
+    entry: "tymbal_web"
+    deps: [
+        Dep { name: "tymbal", caps: [.Clock, .Fs, .Process], allow_ffi: true }
+        Dep { name: "midge-sounds", caps: [.Clock, .Fs, .Process, .Env, .Stdio], allow_ffi: true }
+    ]
+    ffi: Ffi { symbols: ["tymbal_make"] }
+}

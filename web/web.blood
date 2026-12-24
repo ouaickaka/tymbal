@@ -1,0 +1,23 @@
+namespace tymbal_web
+
+fn how(weight: u32, back: u32, key: u32, who: [u8]) -> tymbal.How {
+    tymbal.How {
+        weight: match weight { 0 => .Subtle, 2 => .Strong, _ => .Normal },
+        way: if back == 1 { .Back } else { .Forward },
+        key: match key { 1 => .Space, 2 => .Delete, 3 => .Enter, _ => .Letter },
+        who: std.text.from_utf8(who.to_vec()) ?? "",
+    }
+}
+
+/// Makes a cue into `out`, 48,000 samples a second, and says how many there are. Everything is asked for by
+/// number, in the order `tymbal.js` lists them.
+@export("tymbal_make")
+pub fn make(set: u32, cue: u32, weight: u32, back: u32, key: u32, take: u32, who: [u8], mut out: [f32]) -> u32 {
+    if cue.to_u64() >= tymbal.CUES.len() { return 0 }
+    let c = tymbal.CUES[cue.to_u64()]
+    let h = how(weight, back, key, who)
+    let x = if set == 1 { tymbal.samples(midge_sounds.Wings {}, c, h, take.to_u64()) } else { tymbal.samples(tymbal.Chimes {}, c, h, take.to_u64()) }
+    let n = std.num.min(x.len(), out.len())
+    for k in 0..n { out[k] = x[k].to_f32() }
+    n.to_u32()
+}

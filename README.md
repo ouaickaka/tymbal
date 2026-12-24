@@ -4,7 +4,7 @@
 
 **[Hear every sound](https://ouaickaka.github.io/tymbal/)**
 
-Interface sounds for terminal apps, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
+Interface sounds for terminal apps and websites, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
 
 A tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.
 
@@ -30,6 +30,38 @@ pub fn main() needs { std.sys.Host } {
 ```
 
 `provide { tymbal.AudioSys }` has to be in your `main`. Blood lets an app hand out access to the system there and nowhere else.
+
+## On the web
+
+The same code, compiled to WebAssembly: 28 KB in one file, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
+
+```html
+<button data-tymbal="tap">Save</button>
+<textarea data-tymbal="type"></textarea>
+<label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
+
+<script type="module">
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.1.0/web/tymbal.js';
+  bind();
+</script>
+```
+
+For what is not a click, play it from your code:
+
+```js
+play('success');
+play('attention', { who: 'fabre', weight: 'strong' });
+```
+
+| Call | What it does |
+| --- | --- |
+| `bind(root)` | Gives a sound to everything marked, now or later. Returns a function that undoes it |
+| `play(cue, how)` | Plays a cue. `how` takes `weight`, `way`, `key`, `who`, `set` and `volume` |
+| `unlock()` | From a click, gets everything ready and says whether sound can play |
+| `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; tymbal saves none |
+| `setSounds('midge')` | Changes the set. `'chimes'` is the one you start with |
+
+`data-tymbal-weight`, `data-tymbal-who`, `data-tymbal-set` and `data-tymbal-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent. Browsers allow no sound until someone has clicked or typed.
 
 ## Which cue?
 
@@ -129,7 +161,9 @@ impl tymbal.Sounds for Hum {
 | `q` | How narrow a band `.Air` is |
 | `wander` | How unsteady it is, for living things |
 
-Times are in seconds. [`examples/midge`](examples/midge) is a whole set built this way, for an app named after an insect. Its pitches, overtones and take-off were measured from recordings of frog-biting midges published with [de Silva, Nutter and Bernal, 2015](https://doi.org/10.1016/j.anbehav.2015.02.002). It holds none of the recordings themselves.
+Times are in seconds. In a browser, a set of your own is added in `web/web.blood` and built with `web/build.sh`.
+
+[`examples/midge`](examples/midge) is a whole set built this way, for an app named after an insect. Its pitches, overtones and take-off were measured from recordings of frog-biting midges published with [de Silva, Nutter and Bernal, 2015](https://doi.org/10.1016/j.anbehav.2015.02.002). It holds none of the recordings themselves.
 
 ## What it takes care of
 
@@ -143,7 +177,8 @@ Times are in seconds. [`examples/midge`](examples/midge) is a whole set built th
 | System | How it plays |
 | --- | --- |
 | macOS | Through the system's interface sounds. Follows your alert volume |
-| Linux | Through `pw-play`, `paplay` or `aplay`, whichever is there. Not yet tried on a real machine |
+| Linux | Through `pw-play`, `paplay` or `aplay`, whichever is there |
+| Browsers | Through Web Audio, with `web/tymbal.js` |
 | Windows | Silent for now |
 
 ## Try it
@@ -155,7 +190,7 @@ blood build tymbal_cli.main --release -o tymbal-bin
 ./tymbal-bin write sounds         # save them as WAV files
 ```
 
-`docs/build.py` makes the docs page from this file and the sounds themselves.
+`web/build.sh` makes the file for browsers, and `docs/build.py` the docs page.
 
 ## Thanks
 

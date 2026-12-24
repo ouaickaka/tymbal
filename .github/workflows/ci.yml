@@ -45,3 +45,6 @@ jobs:
           chmod +x stand-in/pw-play
           PATH="$PWD/stand-in:$PATH" ./tymbal-bin success
           cmp played.wav cues/success.wav
+      - name: The browser makes the same sounds
+        if: runner.os == 'Linux'
+        run: web/build.sh && node web/test.mjs cues

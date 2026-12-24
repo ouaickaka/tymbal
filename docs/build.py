@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Makes docs/index.html from docs/page.html, the README's tables and code, and the sounds tymbal makes.
-Needs blood and ffmpeg. The page loads nothing but the font beside it."""
-import base64, html, json, math, os, re, struct, subprocess, tempfile, wave
+"""Makes docs/index.html from docs/page.html, the README's tables and code, and web/tymbal.js.
+Needs blood, and web/tymbal.js to be built first. The page loads nothing but the font beside it."""
+import html, math, os, re, struct, subprocess, tempfile, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOOD = os.environ.get("BLOOD", str(Path.home() / ".local/blood/blood"))
-BENDS = {"select", "toggle", "navigate"}
 BARS, SPAN = 44, 1.1
 
 
@@ -24,33 +23,22 @@ def ribs(path):
     return [round(math.sqrt(v / top), 2) for v in loud], round(len(x) / 48000, 2)
 
 
-def packed(path):
-    out = path.with_suffix(".mp3")
-    run("ffmpeg", "-v", "error", "-y", "-i", path, "-b:a", "56k", out)
-    return base64.b64encode(out.read_bytes()).decode()
-
-
-def sounds(tmp):
+def cues(tmp):
     run(BLOOD, "build", "tymbal_cli.main", "--release", "-o", tmp / "cli")
-    run(BLOOD, "build", "midge_sounds.main", "--release", "-o", tmp / "midge")
+    run(tmp / "cli", "write", tmp / "cues")
     listed = subprocess.run([tmp / "cli", "list"], capture_output=True, text=True, check=True).stdout
-    cues = [dict(zip(("name", "job"), l.split("\t"))) for l in listed.splitlines()]
-    data = {}
-    for weight in ("subtle", "normal", "strong"):
-        for way in ("", "back"):
-            folder = tmp / f"{weight}{way}"
-            run(tmp / "cli", "write", folder, *([f"--{weight}"] if weight != "normal" else []), *(["--back"] if way else []))
-            for c in cues:
-                if way and c["name"] not in BENDS:
-                    continue
-                f = folder / f"{c['name']}.wav"
-                data[f"{c['name']}-{weight}{'-back' if way else ''}"] = packed(f)
-                if weight == "normal" and not way:
-                    c["ribs"], c["long"] = ribs(f)
-    run(tmp / "midge", "write", tmp / "wings")
-    for c in cues:
-        data[f"{c['name']}-midge"] = packed(tmp / "wings" / f"{c['name']}.wav")
-    return cues, data
+    out = [dict(zip(("name", "job"), l.split("\t"))) for l in listed.splitlines()]
+    for c in out:
+        c["ribs"], c["long"] = ribs(tmp / "cues" / f"{c['name']}.wav")
+    return out
+
+
+def engine():
+    """web/tymbal.js as part of the page, so the page also works opened straight from a folder."""
+    text = (ROOT / "web/tymbal.js").read_text()
+    names = re.findall(r"^export (?:async )?(?:function|const) (\w+)", text, re.M)
+    text = re.sub(r"^export ", "", text, flags=re.M)
+    return "const tymbal = (() => {\n" + text + "\nreturn { " + ", ".join(names) + " };\n})();"
 
 
 def inline(t):
@@ -82,7 +70,7 @@ def table(lines, title):
 
 
 def button(name, weight):
-    return f'<button type="button" class="mini" data-play="{spoken(name)}-{weight}" aria-label="Play {spoken(name)}, {weight}">{name}</button>'
+    return f'<button type="button" class="mini" data-play="{spoken(name)}" data-weight="{weight}" aria-label="Play {spoken(name)}, {weight}">{name}</button>'
 
 
 def coloured(text, lang):
@@ -90,7 +78,9 @@ def coloured(text, lang):
     text = html.escape(text, quote=False)
     if lang == "blood":
         return text
-    return '<span class="sh">' + re.sub(r"(#.*)", r'<span class="c">\1</span>', text) + "</span>"
+    if lang == "sh":
+        text = re.sub(r"(#.*)", r'<span class="c">\1</span>', text)
+    return f'<span class="sh">{text}</span>'
 
 
 def code(lines, lang, n):
@@ -134,11 +124,11 @@ def card(c):
 
 def main():
     with tempfile.TemporaryDirectory() as t:
-        cues, data = sounds(Path(t))
+        all_cues = cues(Path(t))
     parts = sections()
-    order = ["Install", "Quick start", "Which cue?", "How it was called for", "Speaker", "Your own sounds", "What it takes care of", "Where it works", "Thanks", "License"]
+    order = ["Install", "Quick start", "On the web", "Which cue?", "How it was called for", "Speaker", "Your own sounds", "What it takes care of", "Where it works", "Thanks", "License"]
     slug = lambda s: re.sub(r"[^a-z]+", "-", s.lower()).strip("-")
-    midge = '<ul class="chips" aria-label="The midge set">' + "".join(f'<li><button type="button" class="mini" data-play="{c["name"]}-midge">{c["name"]}</button></li>' for c in cues) + "</ul>"
+    midge = '<ul class="chips" aria-label="The midge set">' + "".join(f'<li><button type="button" class="mini" data-play="{c["name"]}" data-set="midge">{c["name"]}</button></li>' for c in all_cues) + "</ul>"
     body = ""
     for s in order:
         extra = "<h3>Hear the midge set</h3>" + midge if s == "Your own sounds" else ""
@@ -147,12 +137,12 @@ def main():
         side = first[0] if first else ""
         rest = parts[s].replace(side, "", 1) if side else parts[s]
         body += f'<section id="{slug(s)}"><div class="side"><h2>{html.escape(s)}</h2>{side}</div><div class="main">{rest}{extra}</div></section>\n'
-    nav = "".join(f'<li><a href="#{slug(s)}">{html.escape(s)}</a></li>' for s in ["Install", "Which cue?", "Speaker", "Your own sounds"])
+    nav = "".join(f'<li><a href="#{slug(s)}">{html.escape(s)}</a></li>' for s in ["Install", "On the web", "Which cue?", "Your own sounds"])
     page = (ROOT / "docs/page.html").read_text()
-    for mark, value in {"NAV": nav, "CUES": "".join(card(c) for c in cues), "BODY": body, "SOUNDS": json.dumps(data)}.items():
+    for mark, value in {"NAV": nav, "CUES": "".join(card(c) for c in all_cues), "BODY": body, "ENGINE": engine()}.items():
         page = page.replace(f"<!--{mark}-->", value)
     (ROOT / "docs/index.html").write_text(page)
-    print(f"docs/index.html, {len(page) // 1024} KB, {len(data)} sounds")
+    print(f"docs/index.html, {len(page) // 1024} KB")
 
 
 main()
