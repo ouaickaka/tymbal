@@ -43,6 +43,18 @@ header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); 
 .cicada { inline-size: 100%; aspect-ratio: 720 / 512; display: block; }
 .cicada canvas { inline-size: 100%; block-size: 100%; display: block; }
 .words { position: relative; }
+.insect { margin: 0; }
+.insect figcaption { text-align: center; color: var(--soft); margin-block-start: 0.5rem; }
+.cicada { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.stage { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.7s; }
+.swarm { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.swarm span { position: absolute; inset: 0 auto auto 0; white-space: pre; will-change: transform; line-height: 1; }
+.singing .stage { opacity: 1; transition-duration: 0.2s; }
+.singing { user-select: none; -webkit-user-select: none; }
+.away { opacity: 0 !important; }
+.cue.lit { background: #3a0c14; }
+.cue { transition: background 0.35s; }
+.cue.lit { transition-duration: 0s; }
 h1 { margin: 0 0 2rem; line-height: 0; }
 .mark { block-size: 3.25rem; inline-size: auto; max-inline-size: 100%; fill: var(--blood); overflow: visible; }
 .lead { max-inline-size: 60ch; }
@@ -145,6 +157,8 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 </head>
 <body>
 <svg class="defs" aria-hidden="true"><filter id="torn" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.14" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<canvas class="stage" aria-hidden="true"></canvas>
+<div class="swarm" aria-hidden="true"></div>
 <div class="shell">
   <nav aria-label="On this page"><ul><li><a href="#with-an-agent">With an agent</a></li><li><a href="#on-the-web">On the web</a></li><li><a href="#which-cue">Which cue?</a></li><li><a href="#your-own-sounds">Your own sounds</a></li></ul></nav>
   <header>
@@ -161,7 +175,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up tymbal from <b>https://github.com/ouaickaka/tymbal</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
     <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a></p>
     </div>
-    <button type="button" class="cicada" aria-label="A cicada. Press it to hear one of the cues"><canvas aria-hidden="true"></canvas></button>
+    <figure class="insect"><button type="button" class="cicada" aria-label="A cicada. Press it to hear a cue, or hold it down to hear it sing"><canvas aria-hidden="true"></canvas></button><figcaption>press it. then hold it down.</figcaption></figure>
   </header>
   <main>
     <section id="hear-them">
@@ -187,7 +201,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <section id="with-an-agent"><div class="side"><h2>With an agent</h2><p>Paste this to it:</p></div><div class="main">
 <div class="code"><pre tabindex="0"><code id="code-1"><span class="sh">Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-1" aria-label="Copy code 1">copy</button><span class="tip" role="status"></span></span></div>
 <p><a href="https://github.com/ouaickaka/tymbal/blob/main/skills/tymbal/SKILL.md">The skill</a> tells it how to install tymbal in a terminal app or on a website, which cue fits which moment, and to leave you a way to turn it off. To keep it, copy <code>skills/tymbal</code> into your agent's skills folder.</p></div></section>
-<section id="install"><div class="side"><h2>Install</h2><p>It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-2"><span class="sh">blood pkg add github:ouaickaka/tymbal@v0.2.0 --path tymbal --caps Clock,Fs,Process --allow-ffi</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-2" aria-label="Copy command 2">copy</button><span class="tip" role="status"></span></span></div>
+<section id="install"><div class="side"><h2>Install</h2><p>It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-2"><span class="sh">blood pkg add github:ouaickaka/tymbal@v0.3.0 --path tymbal --caps Clock,Fs,Process --allow-ffi</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-2" aria-label="Copy command 2">copy</button><span class="tip" role="status"></span></span></div>
 </div></section>
 <section id="quick-start"><div class="side"><h2>Quick start</h2><p><code>provide { tymbal.AudioSys }</code> has to be in your <code>main</code>. Blood lets an app hand out access to the system there and nowhere else.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-3">pub fn main() needs { std.sys.Host } {
     provide { tymbal.AudioSys } {
@@ -198,24 +212,25 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     }
 }</code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-3" aria-label="Copy code 3">copy</button><span class="tip" role="status"></span></span></div>
 </div></section>
-<section id="on-the-web"><div class="side"><h2>On the web</h2><p>The same code, compiled to WebAssembly: 31 KB in one file, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call <code>bind()</code> once.</p></div><div class="main">
+<section id="on-the-web"><div class="side"><h2>On the web</h2><p>The same code, compiled to WebAssembly: one file, 31 KB compressed, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call <code>bind()</code> once.</p></div><div class="main">
 <div class="code"><pre tabindex="0"><code id="code-4"><span class="sh">&lt;button data-tymbal="tap"&gt;Save&lt;/button&gt;
 &lt;textarea data-tymbal="type"&gt;&lt;/textarea&gt;
 &lt;label data-tymbal="toggle"&gt;&lt;input type="checkbox"&gt; Dark mode&lt;/label&gt;
 
 &lt;script type="module"&gt;
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.2.0/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js';
   bind();
 &lt;/script&gt;</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-4" aria-label="Copy code 4">copy</button><span class="tip" role="status"></span></span></div>
 <p>For what is not a click, play it from your code:</p>
 <div class="code"><pre tabindex="0"><code id="code-5"><span class="sh">play('success');
 play('attention', { who: 'fabre', weight: 'strong' });</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-5" aria-label="Copy code 5">copy</button><span class="tip" role="status"></span></span></div>
-<div class="table" role="region" tabindex="0" aria-label="On the web"><table><thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>bind(root)</code></th><td data-label="What it does">Gives a sound to everything marked, now or later. Returns a function that undoes it</td></tr><tr><th scope="row"><code>play(cue, how)</code></th><td data-label="What it does">Plays a cue. <code>how</code> takes <code>weight</code>, <code>way</code>, <code>key</code>, <code>who</code>, <code>set</code> and <code>volume</code></td></tr><tr><th scope="row"><code>unlock()</code></th><td data-label="What it does">From a click, gets everything ready and says whether sound can play</td></tr><tr><th scope="row"><code>setEnabled(on)</code>, <code>setVolume(0 to 1)</code></th><td data-label="What it does">Your app keeps the settings; tymbal saves none</td></tr><tr><th scope="row"><code>setSounds('chimes')</code></th><td data-label="What it does">Changes the set: <code>'blood'</code>, <code>'chimes'</code> or <code>'midge'</code></td></tr></tbody></table></div>
+<div class="table" role="region" tabindex="0" aria-label="On the web"><table><thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>bind(root)</code></th><td data-label="What it does">Gives a sound to everything marked, now or later. Returns a function that undoes it</td></tr><tr><th scope="row"><code>play(cue, how)</code></th><td data-label="What it does">Plays a cue. <code>how</code> takes <code>weight</code>, <code>way</code>, <code>key</code>, <code>who</code>, <code>set</code>, <code>volume</code> and <code>after</code>, in seconds</td></tr><tr><th scope="row"><code>unlock()</code></th><td data-label="What it does">From a click, gets everything ready and says whether sound can play</td></tr><tr><th scope="row"><code>setEnabled(on)</code>, <code>setVolume(0 to 1)</code></th><td data-label="What it does">Your app keeps the settings; tymbal saves none</td></tr><tr><th scope="row"><code>setSounds('chimes')</code></th><td data-label="What it does">Changes the set: <code>'blood'</code>, <code>'chimes'</code> or <code>'midge'</code></td></tr></tbody></table></div>
 <p><code>data-tymbal-weight</code>, <code>data-tymbal-who</code>, <code>data-tymbal-set</code> and <code>data-tymbal-way</code> work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent. Browsers allow no sound until someone has clicked or typed.</p></div></section>
 <section id="which-cue"><div class="side"><h2>Which cue?</h2><p>Pick by the job, not by the sound.</p></div><div class="main">
-<div class="table" role="region" tabindex="0" aria-label="Which cue?"><table><thead><tr><th scope="col">Moment</th><th scope="col">Cue</th><th scope="col">How</th></tr></thead><tbody><tr><th scope="row">A message or command is sent</th><td data-label="Cue"><button type="button" class="mini" data-play="tap" data-weight="normal" aria-label="Play tap, normal">Tap</button></td><td class="empty"></td></tr><tr><th scope="row">A key is typed</th><td data-label="Cue"><button type="button" class="mini" data-play="type" data-weight="normal" aria-label="Play type, normal">Type</button></td><td data-label="How"><code>key</code> for space, delete and enter</td></tr><tr><th scope="row">The choice in a list or menu moves</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td data-label="How"><code>way: .Back</code> for up</td></tr><tr><th scope="row">A completion is accepted</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td class="empty"></td></tr><tr><th scope="row">A setting is switched on or off</th><td data-label="Cue"><button type="button" class="mini" data-play="toggle" data-weight="normal" aria-label="Play toggle, normal">Toggle</button></td><td data-label="How"><code>way: .Back</code> for off</td></tr><tr><th scope="row">A menu, panel or palette opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="subtle" aria-label="Play open, subtle">Open</button> <button type="button" class="mini" data-play="close" data-weight="subtle" aria-label="Play close, subtle">Close</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A dialog opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="normal" aria-label="Play open, normal">Open</button> <button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">Something is deleted</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="strong" aria-label="Play close, strong">Close</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">Another tab, page or chat</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="normal" aria-label="Play navigate, normal">Navigate</button></td><td data-label="How"><code>way: .Back</code> for the previous one</td></tr><tr><th scope="row">Undo, redo</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="subtle" aria-label="Play navigate, subtle">Navigate</button></td><td data-label="How"><code>.Subtle</code>, <code>way: .Back</code> for undo</td></tr><tr><th scope="row">Copied, saved</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="subtle" aria-label="Play success, subtle">Success</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A build, test run or download starts</th><td data-label="Cue"><button type="button" class="mini" data-play="loading" data-weight="normal" aria-label="Play loading, normal">Loading</button></td><td class="empty"></td></tr><tr><th scope="row">It finished</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="normal" aria-label="Play success, normal">Success</button></td><td class="empty"></td></tr><tr><th scope="row">It was deployed, published or paid</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="strong" aria-label="Play success, strong">Success</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">It finished with warnings, or is retrying</th><td data-label="Cue"><button type="button" class="mini" data-play="warning" data-weight="normal" aria-label="Play warning, normal">Warning</button></td><td class="empty"></td></tr><tr><th scope="row">It failed, or was refused</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="normal" aria-label="Play error, normal">Error</button></td><td class="empty"></td></tr><tr><th scope="row">What was typed is not valid</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="subtle" aria-label="Play error, subtle">Error</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">An agent has answered</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="subtle" aria-label="Play ready, subtle">Ready</button></td><td data-label="How"><code>.Subtle</code>, <code>who</code></td></tr><tr><th scope="row">Long work finished while you were away</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="strong" aria-label="Play ready, strong">Ready</button></td><td data-label="How"><code>.Strong</code>, <code>who</code></td></tr><tr><th scope="row">An agent needs a yes or an answer</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">A reminder is due</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td class="empty"></td></tr><tr><th scope="row">Work is stopped by hand</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">A new agent, person or connection</th><td data-label="Cue"><button type="button" class="mini" data-play="join" data-weight="normal" aria-label="Play join, normal">Join</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">Everything that was running has finished</th><td data-label="Cue"><button type="button" class="mini" data-play="all-done" data-weight="normal" aria-label="Play all-done, normal">AllDone</button></td><td class="empty"></td></tr><tr><th scope="row">Each word of a reply, each line of a log, each command an agent runs</th><td data-label="Cue"><span class="none">nothing</span></td><td class="empty"></td></tr></tbody></table></div>
+<div class="table" role="region" tabindex="0" aria-label="Which cue?"><table><thead><tr><th scope="col">Moment</th><th scope="col">Cue</th><th scope="col">How</th></tr></thead><tbody><tr><th scope="row">A message or command is sent</th><td data-label="Cue"><button type="button" class="mini" data-play="tap" data-weight="normal" aria-label="Play tap, normal">Tap</button></td><td class="empty"></td></tr><tr><th scope="row">A key is typed</th><td data-label="Cue"><button type="button" class="mini" data-play="type" data-weight="normal" aria-label="Play type, normal">Type</button></td><td data-label="How"><code>key</code> for space, delete and enter</td></tr><tr><th scope="row">The choice in a list or menu moves</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td data-label="How"><code>way: .Back</code> for up</td></tr><tr><th scope="row">A completion is accepted</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td class="empty"></td></tr><tr><th scope="row">A setting is switched on or off</th><td data-label="Cue"><button type="button" class="mini" data-play="toggle" data-weight="normal" aria-label="Play toggle, normal">Toggle</button></td><td data-label="How"><code>way: .Back</code> for off</td></tr><tr><th scope="row">A menu, panel or palette opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="subtle" aria-label="Play open, subtle">Open</button> <button type="button" class="mini" data-play="close" data-weight="subtle" aria-label="Play close, subtle">Close</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A dialog opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="normal" aria-label="Play open, normal">Open</button> <button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">Something is deleted</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="strong" aria-label="Play close, strong">Close</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">Another tab, page or chat</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="normal" aria-label="Play navigate, normal">Navigate</button></td><td data-label="How"><code>way: .Back</code> for the previous one</td></tr><tr><th scope="row">Undo, redo</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="subtle" aria-label="Play navigate, subtle">Navigate</button></td><td data-label="How"><code>.Subtle</code>, <code>way: .Back</code> for undo</td></tr><tr><th scope="row">Copied, saved</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="subtle" aria-label="Play success, subtle">Success</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A build, test run or download starts</th><td data-label="Cue"><button type="button" class="mini" data-play="loading" data-weight="normal" aria-label="Play loading, normal">Loading</button></td><td class="empty"></td></tr><tr><th scope="row">It finished</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="normal" aria-label="Play success, normal">Success</button></td><td class="empty"></td></tr><tr><th scope="row">It was deployed, published or paid</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="strong" aria-label="Play success, strong">Success</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">It finished with warnings, or is retrying</th><td data-label="Cue"><button type="button" class="mini" data-play="warning" data-weight="normal" aria-label="Play warning, normal">Warning</button></td><td class="empty"></td></tr><tr><th scope="row">It failed, or was refused</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="normal" aria-label="Play error, normal">Error</button></td><td class="empty"></td></tr><tr><th scope="row">What was typed is not valid</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="subtle" aria-label="Play error, subtle">Error</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">An agent has answered</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="subtle" aria-label="Play ready, subtle">Ready</button></td><td data-label="How"><code>.Subtle</code>, <code>who</code></td></tr><tr><th scope="row">Long work finished while you were away</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="strong" aria-label="Play ready, strong">Ready</button></td><td data-label="How"><code>.Strong</code>, <code>who</code></td></tr><tr><th scope="row">An agent needs a yes or an answer</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">A reminder is due</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td class="empty"></td></tr><tr><th scope="row">Work is stopped by hand</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">A new agent, person or connection</th><td data-label="Cue"><button type="button" class="mini" data-play="join" data-weight="normal" aria-label="Play join, normal">Join</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">Several things were running, and all went well</th><td data-label="Cue"><button type="button" class="mini" data-play="all-done" data-weight="normal" aria-label="Play all-done, normal">AllDone</button></td><td class="empty"></td></tr><tr><th scope="row">Each word of a reply, each line of a log, each command an agent runs</th><td data-label="Cue"><span class="none">nothing</span></td><td class="empty"></td></tr></tbody></table></div>
 <p>What happens in bursts wears any sound out. Play one cue when the run ends.</p>
-<p>Start with the few that tell someone who is not looking something they need to know: <code>Attention</code>, <code>Ready</code>, <code>Error</code> and <code>AllDone</code>. Leave typing and menus off until they ask, and never play <code>Type</code> for a password.</p></div></section>
+<p>When a run ends, play the one that matters most: <code>Error</code> if anything failed, then <code>Warning</code>, then <code>AllDone</code> or <code>Success</code>.</p>
+<p>Start with how things ended and who is needed: <code>Success</code>, <code>Error</code>, <code>Warning</code>, <code>Ready</code>, <code>Attention</code> and <code>AllDone</code>. Leave typing, choices and menus off until someone asks, and never play <code>Type</code> for a password.</p></div></section>
 <section id="how-it-was-called-for"><div class="side"><h2>How it was called for</h2><p>A field a cue takes no notice of is ignored.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-6">sound.play(.Success, tymbal.How { weight: .Strong })
 sound.play(.Navigate, tymbal.How { way: .Back })
 sound.play(.Attention, tymbal.How { who: "fabre" })</code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-6" aria-label="Copy code 6">copy</button><span class="tip" role="status"></span></span></div>
@@ -312,17 +327,20 @@ const one = (value, all, otherwise) => all.includes(value) ? value : otherwise;
 /**
  * Plays a cue. Never throws, and is silent where a browser cannot or may not play.
  * @param {string} [cue] One of `cues`.
- * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'blood' | 'chimes' | 'midge', volume?: number }} [how]
+ * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'blood' | 'chimes' | 'midge', volume?: number, after?: number }} [how]
  * @returns {Promise<boolean>} Whether it was played.
  */
 async function play(cue = 'tap', how = {}) {
   if (!enabled || volume === 0 || !cues.includes(cue) || typeof document === 'undefined') return false;
-  const now = performance.now();
-  // Ten jobs that end together are one thing to hear.
-  if (now - (last.get(cue) ?? -Infinity) < (OFTEN.has(cue) ? 40 : 400)) return false;
-  last.set(cue, now);
+  const now = performance.now(), after = Number.isFinite(how.after) && how.after > 0 ? how.after : 0;
+  // Ten jobs that end together are one thing to hear. What is planned ahead is meant to be as it is.
+  if (!after) {
+    if (now - (last.get(cue) ?? -Infinity) < (OFTEN.has(cue) ? 40 : 400)) return false;
+    last.set(cue, now);
+  }
   try {
     if (!start()) return false;
+    const at = after && context.currentTime + after;
     const asked = {
       weight: one(how.weight, WEIGHTS, 'normal'), way: BENDS.has(cue) ? one(how.way, ['forward', 'back'], 'forward') : 'forward',
       key: cue === 'type' ? one(how.key, KEYS, 'letter') : 'letter', who: VOICED.has(cue) ? String(how.who ?? '') : '',
@@ -343,7 +361,7 @@ async function play(cue = 'tap', how = {}) {
     source.buffer = made.get(id);
     gain.gain.value = Number.isFinite(how.volume) ? Math.min(1, Math.max(0, how.volume)) : 1;
     source.connect(gain).connect(master);
-    source.start();
+    source.start(at);
     rest();
     return true;
   } catch { return false; }
@@ -588,7 +606,8 @@ function size() {
 
 const past = new Float32Array(48);
 let level = 0, running = false, quietSince = 0;
-function paint() {
+let beating = 0;
+function paint(now = 0) {
   if (!atlas) return;
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
@@ -598,7 +617,7 @@ function paint() {
     const light = Math.min(1, k.light * (0.86 + heard * (k.wing ? 1.5 : 0.7)) + (k.drum ? level * (0.35 + 0.65 * k.rib) : 0));
     const mark = Math.min(MARKS.length - 1, Math.round(light ** 0.75 * (MARKS.length - 1)));
     const tone = Math.min(LEVELS - 1, Math.round(light * (LEVELS - 1)));
-    g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2, (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
+    g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2 + (k.wing ? Math.sin(now * 0.07 + k.far * 0.05) * beating * tile.w * 0.9 : 0), (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
   }
 }
 
@@ -609,8 +628,8 @@ function frame(now) {
   const loud = Math.min(1, Math.sqrt(sum / wave.length) * 9);
   level = Math.max(loud, level * 0.86);
   if (calm.matches) past.fill(0); else { past.copyWithin(1, 0); past[0] = level; }
-  paint();
-  if (loud > 0.002 || level > 0.004 || past.some(v => v > 0.004)) quietSince = now;
+  paint(now);
+  if (beating || loud > 0.002 || level > 0.004 || past.some(v => v > 0.004)) quietSince = now;
   if (now - quietSince < 400) requestAnimationFrame(frame); else { running = false; level = 0; past.fill(0); paint(); }
 }
 function wake() { if (running) return; running = true; quietSince = performance.now(); requestAnimationFrame(frame); }
@@ -619,7 +638,182 @@ measure();
 new ResizeObserver(() => { if (size()) paint(); }).observe(canvas);
 const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
 let song = 0;
-document.querySelector('.cicada').addEventListener('click', () => sing(songs[song++ % songs.length]));
+const cicada = document.querySelector('.cicada');
+
+// Held down, the cicada sings: a piece made of the cues themselves, sixteen steps to a bar. The page plays along.
+const STEP = 60000 / 112 / 4;
+const stage = document.querySelector('.stage'), swarm = document.querySelector('.swarm');
+const cards = new Map([...document.querySelectorAll('[data-cue]')].map(c => [c.dataset.cue, c]));
+const MELODY = ['fabre', '', 'treat', 'bates', '', 'wallace', 'fabre', ''];
+
+/** What is played on a step, `bar` bars in. Something joins every bar until the seventh. */
+function score(bar, step) {
+  const out = [], add = (cue, volume, how) => out.push([cue, { volume, ...how }]);
+  if (step === 0 || step === 8 || (bar > 4 && step === 10)) add('tap', 0.95, { weight: 'strong' });
+  if (step === 4 || step === 12) add('close', 0.7, { weight: 'strong' });
+  if (bar > 0 && step % 4 === 2) add('type', 0.7, { key: 'letter' });
+  if (bar > 2 && step % 2 === 1) add('type', 0.35, { key: step % 4 === 1 ? 'space' : 'letter' });
+  if (bar > 1 && step % 2 === 0) { const who = MELODY[(step / 2 + (bar % 2) * 3) % 8]; if (who) add('ready', 0.55, { weight: 'subtle', who }); }
+  if (bar > 3 && (step === 3 || step === 6 || step === 11 || step === 14)) add('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
+  if (bar > 2 && bar % 2 === 1 && step === 12) add('navigate', 0.7);
+  if (bar > 3 && bar % 4 === 0 && step === 0) add('success', 0.6, { weight: 'strong' });
+  if (bar > 5 && bar % 2 === 0 && step === 0) add('attention', 0.5);
+  return out;
+}
+
+let held = null;
+const middle = () => { const r = cicada.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.47]; };
+
+/** The words on the screen, as copies that can fly. The page itself is only hidden, never changed. */
+function lift() {
+  const words = [], [mx, my] = middle();
+  for (const block of document.querySelectorAll('nav a, .lead, .why, .out a, .insect figcaption, .side h2, .side p, .main > p, .weight span, .back, tbody th, tbody td')) {
+    const box = block.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight || !box.width) continue;
+    const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let node; (node = walk.nextNode());) for (const m of node.data.matchAll(/\S+/g)) {
+      if (words.length > 220) break;
+      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+      const r = range.getBoundingClientRect(), look = getComputedStyle(node.parentElement);
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+      const copy = document.createElement('span'), stamped = node.parentElement.closest('strong');
+      copy.textContent = m[0];
+      copy.style.cssText = `font:${look.font};letter-spacing:${look.letterSpacing};text-transform:${look.textTransform};color:${look.color};${stamped ? 'background:var(--blood);padding:.2em .3em;margin:-.2em -.3em;' : ''}transform:translate(${r.x}px,${r.y}px)`;
+      words.push({ copy, x: r.x, y: r.y, w: r.width, h: r.height, far: Math.hypot(r.x - mx, r.y - my), turn: Math.random() * 6.28, speed: 0.5 + Math.random() * 0.7, wide: 0.75 + Math.random() * 0.75, tilt: Math.random() - 0.5, out: 0 });
+    }
+    block.classList.add('away');
+    held.blocks.push(block);
+  }
+  swarm.append(...words.map(w => w.copy));
+  const most = Math.max(...words.map(w => w.far), 1);
+  for (const w of words) w.wait = w.far / most * 7000 + Math.random() * 900;
+  held.words = words; held.lifted = performance.now();
+}
+
+function begin() {
+  if (held) return;
+  const now = performance.now();
+  held = { start: now + 140, step: 0, hits: [], rings: [], rain: [], words: [], blocks: [], last: now, over: 0, scroll: scrollY };
+  document.documentElement.classList.add('singing');
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  stage.width = innerWidth * scale; stage.height = innerHeight * scale; stage.scale = scale;
+  // Listening has to be set up from the press itself.
+  ear ??= tymbal.listen(context => { const a = context.createAnalyser(); a.fftSize = 1024; return a; });
+  held.timer = setInterval(ahead, 50); ahead();
+  if (ear) wake();
+  requestAnimationFrame(show);
+}
+
+/** Hands over what is due in the next fifth of a second, so the beat does not depend on the page keeping up. */
+function ahead() {
+  const now = performance.now();
+  for (let at; (at = held.start + held.step * STEP) < now + 200; held.step++) {
+    for (const [cue, how] of score(Math.floor(held.step / 16), held.step % 16)) {
+      tymbal.play(cue, { ...how, after: Math.max(0.001, (at - now) / 1000) });
+      held.hits.push({ at, cue, loud: how.volume });
+    }
+  }
+}
+
+function end() {
+  if (!held || held.over) return;
+  clearInterval(held.timer);
+  held.over = performance.now();
+  held.hits = [];
+  document.documentElement.classList.remove('singing');
+  tymbal.play('all-done', { volume: 0.8 });
+}
+
+function finish() {
+  for (const b of held.blocks) b.classList.remove('away');
+  swarm.replaceChildren();
+  stage.getContext('2d').clearRect(0, 0, stage.width, stage.height);
+  cicada.style.transform = '';
+  beating = 0; held = null;
+}
+
+function show(now) {
+  if (!held) return;
+  const passed = Math.min(50, now - held.last) / 1000, bars = Math.max(0, now - held.start) / STEP / 16;
+  held.last = now;
+  const heat = held.over ? 0 : Math.min(1, bars / 6), still = calm.matches;
+  beating = still ? 0 : held.over ? Math.max(0, beating - passed * 2) : 0.25 + heat * 0.75;
+  while (held.hits.length && held.hits[0].at <= now) {
+    const { cue, loud } = held.hits.shift(), card = cards.get(cue);
+    card.classList.add('lit'); setTimeout(() => card.classList.remove('lit'), 70);
+    if (!still && (cue === 'tap' || cue === 'close')) held.rings.push({ born: now, loud, close: cue === 'close' });
+  }
+  if (!still) draw(now, passed, heat);
+  if (!still && !held.over && !held.lifted && bars > 2.5) lift();
+  if (held.lifted) fly(now, passed, heat);
+  if (held.over && now - held.over > (held.lifted ? 1150 : 700)) finish(); else requestAnimationFrame(show);
+}
+
+function draw(now, passed, heat) {
+  const g = stage.getContext('2d'), k = stage.scale, [x, y] = middle(), reach = Math.hypot(innerWidth, innerHeight);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.clearRect(0, 0, innerWidth, innerHeight);
+  const glow = g.createRadialGradient(x, y, 40, x, y, reach * (0.35 + heat * 0.5));
+  glow.addColorStop(0, `rgb(150 12 34 / ${0.10 + heat * 0.22 + level * 0.12})`); glow.addColorStop(1, 'rgb(60 4 14 / 0)');
+  g.fillStyle = glow; g.fillRect(0, 0, innerWidth, innerHeight);
+  // One ring a beat, dotted like the insect.
+  held.rings = held.rings.filter(r => now - r.born < 2600);
+  for (const r of held.rings) {
+    const t = (now - r.born) / 2600, size = 60 + (1 - (1 - t) ** 1.7) * reach * 0.95;
+    g.strokeStyle = `rgb(240 58 84 / ${(1 - t) ** 1.6 * (r.close ? 0.45 : 0.85)})`;
+    g.lineWidth = r.close ? 1.2 : 2; g.setLineDash(r.close ? [1.5, 9] : [2, 5]);
+    for (let n = 0; n < (r.close ? 1 : 3); n++) { g.beginPath(); g.ellipse(x, y, size - n * 9, (size - n * 9) * 0.92, n * 0.02, 0, 7); g.stroke(); }
+  }
+  g.setLineDash([]);
+  // Then it rains.
+  const wanted = heat > 0.22 && !held.over ? (heat - 0.22) * 260 : 0;
+  while (held.rain.length < wanted) held.rain.push({ x: Math.random() * innerWidth * 1.2, y: -Math.random() * innerHeight, v: 420 + Math.random() * 620, l: 8 + Math.random() * 26 });
+  const lean = -0.22 * heat;
+  g.lineCap = 'round';
+  for (const d of held.rain) {
+    d.y += d.v * passed; d.x += d.v * lean * passed;
+    if (d.y > innerHeight + 30) { if (held.rain.length <= wanted) { d.y = -30; d.x = Math.random() * innerWidth * 1.2; } else d.gone = true; }
+    g.strokeStyle = `rgb(218 34 60 / ${0.25 + d.v / 2200})`; g.lineWidth = d.v / 620;
+    g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.l * lean, d.y - d.l); g.stroke();
+    g.fillStyle = '#ffd6cc'; g.fillRect(d.x - 0.7, d.y - 1, 1.6, 2.6);
+  }
+  held.rain = held.rain.filter(d => !d.gone);
+  cicada.style.transform = `scale(${1 + level * 0.035 * (0.4 + heat)})`;
+}
+
+/** Each word leaves in its turn, joins the others around the cicada, and flies home when it is let go. */
+function fly(now, passed, heat) {
+  const [mx, my] = middle(), near = Math.min(innerWidth, 900) * 0.33, slid = held.scroll - scrollY;
+  const home = held.over ? Math.min(1, (now - held.over) / 1000) : 0;
+  if (held.over && held.from === undefined) { held.from = true; for (const w of held.words) w.back = w.out; }
+  for (const w of held.words) {
+    if (!held.over) w.out = Math.min(1, Math.max(0, (now - held.lifted - w.wait) / 2400));
+    else w.out = w.back * (1 - home) ** 3;
+    const p = w.out * w.out * (3 - 2 * w.out);
+    w.turn += passed * w.speed * (0.9 + heat * 1.1 + level * 1.5);
+    const size = near * w.wide * (1 + level * 0.25);
+    const ox = mx + Math.cos(w.turn) * size * 1.25 - w.w / 2, oy = my + Math.sin(w.turn) * size * 0.8 + Math.sin(w.turn * 2.7) * 18 - w.h / 2;
+    // On edge just before it goes.
+    const shake = !held.over && p === 0 ? Math.sin(now * 0.05 + w.tilt * 50) * Math.max(0, 1 - (w.wait - (now - held.lifted)) / 2500) * 1.6 : 0;
+    const x = w.x + (ox - w.x) * p + shake, y = w.y + slid + (oy - w.y - slid) * p;
+    w.copy.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${((Math.sin(w.turn * 1.3) * 0.35 + w.tilt * 0.5) * p).toFixed(3)}rad) scale(${(1 + Math.sin(w.turn) * 0.22 * p).toFixed(3)})`;
+  }
+}
+
+// A press is one cue. Held for longer, it sings until it is let go.
+let waiting = 0, sang = false;
+const press = () => { sang = false; clearTimeout(waiting); waiting = setTimeout(() => { sang = true; begin(); }, 320); };
+const release = () => { clearTimeout(waiting); waiting = 0; end(); };
+cicada.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) { press(); cicada.setPointerCapture(e.pointerId); } });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) cicada.addEventListener(type, release);
+cicada.addEventListener('contextmenu', e => e.preventDefault());
+cicada.addEventListener('click', () => { if (sang) sang = false; else sing(songs[song++ % songs.length]); });
+const plays = e => !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' ? !e.target.closest?.('input, textarea, select, pre, [role="region"]') : e.key === ' ' && e.target === cicada);
+addEventListener('keydown', e => { if (!plays(e)) return; if (e.key === 'ArrowRight' || e.repeat) e.preventDefault(); if (!e.repeat) press(); });
+addEventListener('keyup', e => { if (e.key === 'ArrowRight' || e.key === ' ') release(); });
+addEventListener('blur', release);
+document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+addEventListener('resize', release);
 </script>
 </body>
 </html>

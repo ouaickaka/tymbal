@@ -21,10 +21,10 @@ Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.
 ## Install
 
 ```sh
-blood pkg add github:ouaickaka/tymbal@v0.2.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+blood pkg add github:ouaickaka/tymbal@v0.3.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
 ```
 
-It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network.
+It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ pub fn main() needs { std.sys.Host } {
 
 ## On the web
 
-The same code, compiled to WebAssembly: 31 KB in one file, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
+The same code, compiled to WebAssembly: one file, 31 KB compressed, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
 
 ```html
 <button data-tymbal="tap">Save</button>
@@ -51,7 +51,7 @@ The same code, compiled to WebAssembly: 31 KB in one file, and the sounds match 
 <label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.2.0/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js';
   bind();
 </script>
 ```
@@ -66,7 +66,7 @@ play('attention', { who: 'fabre', weight: 'strong' });
 | Call | What it does |
 | --- | --- |
 | `bind(root)` | Gives a sound to everything marked, now or later. Returns a function that undoes it |
-| `play(cue, how)` | Plays a cue. `how` takes `weight`, `way`, `key`, `who`, `set` and `volume` |
+| `play(cue, how)` | Plays a cue. `how` takes `weight`, `way`, `key`, `who`, `set`, `volume` and `after`, in seconds |
 | `unlock()` | From a click, gets everything ready and says whether sound can play |
 | `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; tymbal saves none |
 | `setSounds('chimes')` | Changes the set: `'blood'`, `'chimes'` or `'midge'` |
@@ -102,12 +102,14 @@ Pick by the job, not by the sound.
 | A reminder is due | `Attention` | |
 | Work is stopped by hand | `Close` | |
 | A new agent, person or connection | `Join` | `who` |
-| Everything that was running has finished | `AllDone` | |
+| Several things were running, and all went well | `AllDone` | |
 | Each word of a reply, each line of a log, each command an agent runs | nothing | |
 
 What happens in bursts wears any sound out. Play one cue when the run ends.
 
-Start with the few that tell someone who is not looking something they need to know: `Attention`, `Ready`, `Error` and `AllDone`. Leave typing and menus off until they ask, and never play `Type` for a password.
+When a run ends, play the one that matters most: `Error` if anything failed, then `Warning`, then `AllDone` or `Success`.
+
+Start with how things ended and who is needed: `Success`, `Error`, `Warning`, `Ready`, `Attention` and `AllDone`. Leave typing, choices and menus off until someone asks, and never play `Type` for a password.
 
 ## How it was called for
 

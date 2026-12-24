@@ -7,6 +7,8 @@ export interface How {
   who?: string;
   set?: SoundSet;
   volume?: number;
+  /** Seconds from now, to the sample. For playing cues in time with one another. */
+  after?: number;
 }
 export const cues: readonly Cue[];
 export const sets: readonly SoundSet[];

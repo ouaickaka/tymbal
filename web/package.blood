@@ -1,7 +1,7 @@
 /// tymbal for a browser. Only the part that makes samples: `tymbal.js` does the playing.
 Package {
     name: "tymbal-web"
-    version: "0.2.0"
+    version: "0.3.0"
     entry: "tymbal_web"
     deps: [
         Dep { name: "tymbal", caps: [.Clock, .Fs, .Process], allow_ffi: true }

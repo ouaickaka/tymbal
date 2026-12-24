@@ -55,17 +55,20 @@ const one = (value, all, otherwise) => all.includes(value) ? value : otherwise;
 /**
  * Plays a cue. Never throws, and is silent where a browser cannot or may not play.
  * @param {string} [cue] One of `cues`.
- * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'blood' | 'chimes' | 'midge', volume?: number }} [how]
+ * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'blood' | 'chimes' | 'midge', volume?: number, after?: number }} [how]
  * @returns {Promise<boolean>} Whether it was played.
  */
 export async function play(cue = 'tap', how = {}) {
   if (!enabled || volume === 0 || !cues.includes(cue) || typeof document === 'undefined') return false;
-  const now = performance.now();
-  // Ten jobs that end together are one thing to hear.
-  if (now - (last.get(cue) ?? -Infinity) < (OFTEN.has(cue) ? 40 : 400)) return false;
-  last.set(cue, now);
+  const now = performance.now(), after = Number.isFinite(how.after) && how.after > 0 ? how.after : 0;
+  // Ten jobs that end together are one thing to hear. What is planned ahead is meant to be as it is.
+  if (!after) {
+    if (now - (last.get(cue) ?? -Infinity) < (OFTEN.has(cue) ? 40 : 400)) return false;
+    last.set(cue, now);
+  }
   try {
     if (!start()) return false;
+    const at = after && context.currentTime + after;
     const asked = {
       weight: one(how.weight, WEIGHTS, 'normal'), way: BENDS.has(cue) ? one(how.way, ['forward', 'back'], 'forward') : 'forward',
       key: cue === 'type' ? one(how.key, KEYS, 'letter') : 'letter', who: VOICED.has(cue) ? String(how.who ?? '') : '',
@@ -86,7 +89,7 @@ export async function play(cue = 'tap', how = {}) {
     source.buffer = made.get(id);
     gain.gain.value = Number.isFinite(how.volume) ? Math.min(1, Math.max(0, how.volume)) : 1;
     source.connect(gain).connect(master);
-    source.start();
+    source.start(at);
     rest();
     return true;
   } catch { return false; }

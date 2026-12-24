@@ -14,7 +14,7 @@ First find out which kind of project this is: `package.blood` means a terminal a
 1. Install it, in the folder of the app's `package.blood`:
 
    ```sh
-   blood pkg add github:ouaickaka/tymbal@v0.2.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+   blood pkg add github:ouaickaka/tymbal@v0.3.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
    ```
 
 2. Open the sound system in `main`. **It has to be `main`:** Blood refuses `provide { tymbal.AudioSys }` in any other function. If the app already has a `provide` there, add `tymbal.AudioSys` to it.
@@ -23,7 +23,7 @@ First find out which kind of project this is: `package.blood` means a terminal a
    pub fn main() needs { std.sys.Host } {
        provide { tymbal.AudioSys } {
            let sound = tymbal.Speaker.new("${std.sys.Env.var("HOME") ?? "/tmp"}/.cache/YOUR-APP/sounds", tymbal.Blood {})
-           run(mut sound)
+           // What main did before goes here, given `mut sound` where it plays something.
        }
    }
    ```
@@ -39,9 +39,15 @@ First find out which kind of project this is: `package.blood` means a terminal a
 
    `play` returns at once and never fails. In an app that keeps its state in a struct, keep the speaker there.
 
-4. A sound stops when the program ends. A command that exits straight after its last cue has to wait about a second first.
+4. A sound stops when the program ends. A command that exits straight after its last cue has to wait for it, but only if sound is on:
 
-5. Check it: `blood check`, then run the app and make each cue happen.
+   ```blood
+   if sound_is_on { std.sys.Clock.sleep(std.time.seconds(1)) }
+   ```
+
+5. Check it: `blood check`, then run the app and make each cue happen. A cue that was played has left a `.wav` in the cache folder. Commit `package.lock` with the rest.
+
+It needs Blood 0.0.21 or newer.
 
 Sets: `tymbal.Blood {}` (drops, heartbeats, flow) and `tymbal.Chimes {}` (glass and wood). For an app's own set, see "Your own sounds" in the README.
 
@@ -53,12 +59,19 @@ It plays on macOS and Linux. On Windows it is silent.
 
    ```html
    <script type="module">
-     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.2.0/web/tymbal.js';
+     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js';
      bind();
    </script>
    ```
 
-   For a bundler, download that one file (and `web/tymbal.d.ts` beside it, for types) into the project. It is not on npm.
+   For a bundler, download that one file (79 KB, 31 KB compressed) and `web/tymbal.d.ts`, for types, into the project. It is not on npm.
+
+   A page whose code is a plain `<script>` cannot see a module's imports. Load it like this instead, which also leaves the page working if the file cannot be fetched:
+
+   ```js
+   let play = () => {};
+   import('https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js').then(t => { play = t.play; t.bind(); }, () => {});
+   ```
 
 2. Mark what should make a sound. `bind()` also covers what is added later, so call it once. In React: `useEffect(() => bind(), [])`.
 
@@ -72,6 +85,7 @@ It plays on macOS and Linux. On Windows it is silent.
 3. Play outcomes from code, where they are known, not on the click that started them:
 
    ```js
+   // import { bind, play } from the same file
    play('loading');
    try { await deploy(); play('success', { weight: 'strong' }); } catch { play('error'); }
    ```
@@ -97,17 +111,18 @@ Pick by the job, not by how it sounds. Names are `.Tap` in Blood and `'tap'` on 
 | `Ready` | There is something to read: an answer, a message |
 | `Attention` | It cannot go on without the user |
 | `Warning` | Done, but look at it |
-| `Error` | It did not work |
+| `Error` | It did not work. Subtle for something typed that is not valid |
 | `Join` | Someone new |
-| `AllDone` | Everything that was running has finished |
+| `AllDone` | Several things were running, and all of them went well |
 
 - `weight`: subtle, normal or strong. How much it matters, not how loud.
 - `who`: a name. `Ready`, `Attention` and `Join` then always have the same voice for it. Use it when there are several agents or people.
 
 ## Rules
 
-- **Start with few.** By default turn on only what tells someone who is not looking something they need: `Attention`, `Ready`, `Error`, `AllDone`. Offer typing, choices and menus as a setting that starts off.
-- **Always give a way to turn sound off,** and save that choice in the app's own settings. tymbal saves nothing. Terminal: `sound.set_on(false)`. Web: `setEnabled(false)`.
+- **Start with few.** On by default: how something ended or that someone is needed (`Success`, `Error`, `Warning`, `Ready`, `Attention`, `AllDone`). Off until asked for: everything that answers a key or a click (`Type`, `Select`, `Toggle`, `Open`, `Close`, `Navigate`, `Tap`), unless the user asked for those sounds.
+- **One end, one cue.** When a run ends, play only the one that matters most: `Error` if anything failed, then `Warning`, then `AllDone` for several things or `Success` for one.
+- **Always give a way to turn sound off,** and save that choice in the app's own settings. tymbal saves nothing. Terminal: `sound.set_on(false)`; a small command with no settings can read an environment variable, such as `MYAPP_SOUND=off`. Web: `setEnabled(false)`.
 - **One cue per thing that happens.** Never one per word of a reply, line of a log, command an agent runs, or pointer passing over something.
 - **Never `Type` in a password field.** The web version sees to that by itself; a terminal app has to.
 - Do not play a sound where a message is needed. Sound comes on top of what is on the screen.
