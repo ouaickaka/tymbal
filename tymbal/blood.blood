@@ -1,0 +1,150 @@
+/// The set that comes first: every cue as something blood does.
+///
+/// - Drops. What is heard is the air a drop traps, ringing like a bell; its pitch rises as the hole above it
+///   closes. Blood is thicker than water, so its drops are lower and die sooner.
+/// - The heart: two thumps as its valves shut, the second shorter and higher.
+/// - Flow: the rush of blood in a vein, as an ultrasound plays it.
+namespace tymbal
+
+@derive(Copy)
+pub struct Blood {}
+
+impl Sounds for Blood {
+    fn name(s: Blood) -> str { "blood" }
+    fn layers(s: Blood, c: Cue, how: How, drift: f64) -> Vec<Layer> { bleed(c, how, drift) }
+}
+
+/// A chest, not a drum: most of a thump is overtones, which is also all a laptop can play of it.
+const CHEST: Body = Body.Stack { levels: [0.7, 1.0, 0.7, 0.4, 0.2, 0.1] }
+
+/// One drop that ends at `hz` and rings for `ring`.
+fn drop(mut out: Vec<Layer>, at: f64, hz: f64, ring: f64, level: f64) {
+    out.push(Layer { body: .Pure, hz, from: hz * 0.52, over: 0.045, at: at + 0.004, rise: 0.003, hold: 0.012, fall: ring, level })
+    // The bubble's own overtone, and the skin of the liquid breaking.
+    out.push(Layer { body: .Pure, hz: hz * 2.3, from: hz * 1.25, over: 0.04, at: at + 0.004, rise: 0.002, fall: ring * 0.35, level: level * 0.22 })
+    out.push(Layer { body: .Air, hz: 1500.0, q: 0.9, at, rise: 0.0006, fall: 0.0035, level: level * 0.5 })
+}
+
+fn thump(mut out: Vec<Layer>, at: f64, hz: f64, long: f64, level: f64) {
+    out.push(Layer { body: CHEST, hz: hz * 0.72, from: hz * 1.25, over: 0.07, at, rise: 0.006, hold: long * 0.35, fall: long * 0.42, level })
+    out.push(Layer { body: .Air, hz: 210.0, q: 0.8, at, rise: 0.004, fall: long * 0.3, level: level * 0.9 })
+}
+
+/// Lub-dub.
+fn beat(mut out: Vec<Layer>, at: f64, gap: f64, level: f64) {
+    thump(mut out, at, 98.0, 0.085, level)
+    thump(mut out, at + gap, 128.0, 0.055, level * 0.72)
+}
+
+/// Blood going past.
+fn rush(mut out: Vec<Layer>, at: f64, from: f64, hz: f64, swell: f64, fall: f64, level: f64) {
+    out.push(Layer { body: .Air, hz, from, over: swell * 1.6, q: 2.2, at, rise: swell, fall, level })
+    out.push(Layer { body: .Air, hz: hz * 0.45, from: from * 0.45, over: swell * 1.6, q: 1.4, at, rise: swell, fall: fall * 1.2, level: level * 0.7 })
+}
+
+fn bleed(c: Cue, how: How, drift: f64) -> Vec<Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let v = voice_of(how.who)
+    // A bot's, a person's or a job's own pool: how deep it is.
+    let pool = (if v.low { 430.0 } else { 720.0 }) * v.note
+    let out: Vec<Layer> = []
+    match c {
+        // Drops of different sizes, as in rain. Big keys are big drops.
+        .Type => {
+            let size = std.f64.pow(drift, 5.0) / key_size(how.key)
+            out.push(Layer { body: .Pure, hz: 900.0 * size, from: 520.0 * size, over: 0.018, rise: 0.0015, hold: 0.003, fall: 0.007 / size })
+            also(mut out, !subtle, Layer { body: .Air, hz: 1700.0 * size, q: 1.0, rise: 0.0006, fall: 0.0028, level: 0.55 })
+            also(mut out, strong, Layer { body: .Pure, hz: 300.0 * size, from: 190.0 * size, over: 0.02, rise: 0.002, fall: 0.014, level: 0.6 })
+        }
+        .Tap => {
+            if subtle { out.push(Layer { body: .Pure, hz: 640.0 * drift, from: 340.0 * drift, over: 0.035, rise: 0.002, hold: 0.006, fall: 0.016 }) }
+            else { drop(mut out, 0.0, 700.0 * drift, 0.022, 1.0) }
+            if strong { thump(mut out, 0.0, 120.0, 0.05, 0.7) }
+        }
+        .Select => {
+            let hz = 820.0 * drift
+            out.push(Layer { body: .Pure, hz: if back { hz * 0.72 } else { hz }, from: if back { hz * 0.95 } else { hz * 0.62 }, over: 0.022, rise: 0.0015, hold: 0.004, fall: 0.010 })
+            also(mut out, !subtle, Layer { body: .Air, hz: 1500.0, q: 1.0, rise: 0.0006, fall: 0.0025, level: 0.4 })
+            also(mut out, strong, Layer { body: .Pure, hz: hz * 0.5, from: hz * 0.35, over: 0.03, at: 0.004, rise: 0.002, fall: 0.02, level: 0.7 })
+        }
+        // A valve: it opens with a drop let through, and shuts with a gulp.
+        .Toggle => {
+            out.push(Layer { body: .Air, hz: if back { 420.0 } else { 900.0 }, q: 1.3, rise: 0.001, fall: 0.006, level: 0.9 })
+            out.push(Layer { body: .Pure, hz: if back { 230.0 } else { 760.0 }, from: if back { 620.0 } else { 300.0 }, over: 0.05, at: 0.008, rise: 0.003, hold: 0.018, fall: 0.016 })
+            if strong { thump(mut out, 0.02, 120.0, 0.05, 0.6) }
+        }
+        .Open => {
+            rush(mut out, 0.0, 260.0, 1000.0, 0.06, 0.035, 1.0)
+            if !subtle { drop(mut out, 0.085, 560.0, 0.025, 0.35) }
+            if strong { drop(mut out, 0.13, 840.0, 0.03, 0.4); thump(mut out, 0.05, 105.0, 0.07, 0.5) }
+        }
+        .Close => {
+            rush(mut out, 0.0, 1000.0, 240.0, 0.03, 0.035, 1.0)
+            if !subtle { thump(mut out, 0.07, 118.0, 0.05, 0.55) }
+            if strong { thump(mut out, 0.09, 84.0, 0.10, 0.9) }
+        }
+        // One pulse through a vein, past you.
+        .Navigate => {
+            if back { rush(mut out, 0.0, 1150.0, 380.0, 0.07, 0.045, 1.0) } else { rush(mut out, 0.0, 380.0, 1150.0, 0.07, 0.045, 1.0) }
+            if strong { thump(mut out, 0.02, 100.0, 0.08, 0.6) }
+        }
+        // A pulse, twice.
+        .Loading => {
+            rush(mut out, 0.0, 320.0, 620.0, 0.09, 0.07, 1.0)
+            if !subtle { rush(mut out, 0.34, 320.0, 620.0, 0.08, 0.06, 0.7) }
+            if strong { beat(mut out, 0.03, 0.15, 0.5) }
+        }
+        // Three drops, each higher, in tune: C, G and E.
+        .Success => {
+            drop(mut out, 0.0, 523.25, 0.07, 1.0)
+            drop(mut out, 0.10, 783.99, 0.08, 0.85)
+            if !subtle { drop(mut out, 0.20, 1318.5, 0.10, 0.6) }
+            if strong { beat(mut out, 0.0, 0.20, 0.7) }
+        }
+        // One drop into a pool, and the smaller one it throws up.
+        .Ready => {
+            drop(mut out, 0.0, pool, 0.09, 1.0)
+            if !subtle { drop(mut out, 0.15, pool * 1.5, 0.05, 0.4) }
+            if strong { beat(mut out, 0.0, 0.17, 0.6) }
+        }
+        // A heart going fast.
+        .Attention => {
+            beat(mut out, 0.0, 0.13, 1.0)
+            beat(mut out, 0.36, 0.13, 1.0)
+            drop(mut out, 0.13, pool * 1.2, 0.07, 0.55)
+            drop(mut out, 0.49, pool * 1.6, 0.10, 0.65)
+            if strong { beat(mut out, 0.72, 0.13, 1.0); drop(mut out, 0.85, pool * 1.6, 0.10, 0.65) }
+        }
+        // It skips: the second thump comes too soon, and a third too late.
+        .Warning => {
+            thump(mut out, 0.0, 104.0, 0.08, 1.0)
+            thump(mut out, 0.09, 122.0, 0.05, 0.7)
+            if !subtle { thump(mut out, 0.38, 92.0, 0.10, 0.9) }
+            drop(mut out, 0.09, 466.0, 0.05, 0.5)
+            if strong { drop(mut out, 0.38, 440.0, 0.06, 0.6) }
+        }
+        // A splat, and what runs down after it.
+        .Error => {
+            thump(mut out, 0.0, 92.0, 0.10, 1.0)
+            out.push(Layer { body: .Air, hz: 380.0, from: 900.0, over: 0.05, q: 0.8, rise: 0.001, fall: 0.03, level: 1.0 })
+            out.push(Layer { body: .Pure, hz: 150.0, from: 420.0, over: 0.16, at: 0.05, rise: 0.01, hold: 0.08, fall: 0.03, level: 0.8 })
+            also(mut out, strong, Layer { body: .Pure, hz: 118.0, from: 330.0, over: 0.18, at: 0.19, rise: 0.01, hold: 0.10, fall: 0.04, level: 0.8 })
+        }
+        // A heart that starts: faint, stronger, and then someone is there.
+        .Join => {
+            beat(mut out, 0.0, 0.14, 0.35)
+            beat(mut out, 0.42, 0.14, 0.9)
+            drop(mut out, 0.56, pool, 0.09, 0.8)
+        }
+        // Drops from everywhere, closer and closer, until they are one pool. Then a beat, at rest.
+        .AllDone => {
+            let hz = [392.0f64, 659.25, 523.25, 783.99, 587.33, 1046.5]
+            let at = [0.0f64, 0.15, 0.27, 0.36, 0.42, 0.46]
+            for k in 0..6 { drop(mut out, at[k], hz[k], 0.05 + 0.01 * k.to_f64(), 0.55 + 0.07 * k.to_f64()) }
+            beat(mut out, 0.62, 0.20, 0.8)
+        }
+    }
+    out
+}

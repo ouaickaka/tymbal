@@ -8,10 +8,20 @@ Interface sounds for terminal apps and websites, written in [Blood](https://bloo
 
 A tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.
 
+## With an agent
+
+Paste this to it:
+
+```text
+Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.
+```
+
+[The skill](https://github.com/ouaickaka/tymbal/blob/main/skills/tymbal/SKILL.md) tells it how to install tymbal in a terminal app or on a website, which cue fits which moment, and to leave you a way to turn it off. To keep it, copy `skills/tymbal` into your agent's skills folder.
+
 ## Install
 
 ```sh
-blood pkg add github:ouaickaka/tymbal@v0.1.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+blood pkg add github:ouaickaka/tymbal@v0.2.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
 ```
 
 It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network.
@@ -21,7 +31,7 @@ It needs the clock (so ten jobs ending together are one sound), files (where sou
 ```blood
 pub fn main() needs { std.sys.Host } {
     provide { tymbal.AudioSys } {
-        let sound = tymbal.Speaker.new("/path/to/your/cache", tymbal.Chimes {})
+        let sound = tymbal.Speaker.new("/path/to/your/cache", tymbal.Blood {})
         sound.play(.Success)
         // The sound stops if the program ends.
         std.sys.Clock.sleep(std.time.seconds(1))
@@ -33,7 +43,7 @@ pub fn main() needs { std.sys.Host } {
 
 ## On the web
 
-The same code, compiled to WebAssembly: 28 KB in one file, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
+The same code, compiled to WebAssembly: 31 KB in one file, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
 
 ```html
 <button data-tymbal="tap">Save</button>
@@ -41,7 +51,7 @@ The same code, compiled to WebAssembly: 28 KB in one file, and the sounds match 
 <label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.1.0/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.2.0/web/tymbal.js';
   bind();
 </script>
 ```
@@ -59,7 +69,7 @@ play('attention', { who: 'fabre', weight: 'strong' });
 | `play(cue, how)` | Plays a cue. `how` takes `weight`, `way`, `key`, `who`, `set` and `volume` |
 | `unlock()` | From a click, gets everything ready and says whether sound can play |
 | `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; tymbal saves none |
-| `setSounds('midge')` | Changes the set. `'chimes'` is the one you start with |
+| `setSounds('chimes')` | Changes the set: `'blood'`, `'chimes'` or `'midge'` |
 
 `data-tymbal-weight`, `data-tymbal-who`, `data-tymbal-set` and `data-tymbal-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent. Browsers allow no sound until someone has clicked or typed.
 
@@ -127,6 +137,16 @@ A field a cue takes no notice of is ignored.
 | `set_volume(0.0 to 1.0)` | On top of the system's own volume |
 
 Your app keeps the settings; tymbal saves none.
+
+## The sounds
+
+| Set | What it is made of |
+| --- | --- |
+| `Blood` | The one to start with. Drops, a heartbeat and the rush of blood in a vein |
+| `Chimes` | Glass, wood and air |
+| `Midge` | Midges, for [an app named after one](examples/midge). On the web, or as an example of your own set |
+
+In a drop, what you hear is the air it traps, ringing: its pitch rises as the hole above it closes. Success is three drops in tune. A heart going fast means someone needs you, one that skips is a warning, and one that starts is someone new.
 
 ## Your own sounds
 

@@ -80,11 +80,15 @@ h3 { font-size: 1rem; font-weight: 400; color: var(--soft); margin: 2.5rem 0 1re
 .cues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.5rem; }
 .cue { inline-size: 100%; block-size: 100%; display: grid; justify-items: start; align-content: start; text-align: start; padding: 1rem 1.125rem; background: var(--panel); }
 .cue svg { inline-size: 100%; block-size: 3rem; margin-block-end: 0.875rem; overflow: visible; }
-.cue .rest { fill: #4d4a48; }
-.cue .lit { fill: var(--blood); clip-path: inset(-10% 100% -10% 0); }
+main:has([name=set][value=blood]:checked) svg:is([data-set=chimes], [data-set=midge]),
+main:has([name=set][value=chimes]:checked) svg:is([data-set=blood], [data-set=midge]),
+main:has([name=set][value=midge]:checked) svg:is([data-set=blood], [data-set=chimes]) { display: none; }
+.cue path { stroke-width: 2.5; stroke-linecap: round; fill: none; vector-effect: none; }
+.cue .rest { stroke: #5b5755; }
+.cue .lit { stroke: var(--blood); clip-path: inset(-10% 100% -10% 0); }
 .cue .job { color: var(--soft); line-height: 1.45; font-size: 0.9375rem; }
 .cue:active { background: #242120; }
-@media (hover: hover) { .cue:hover { background: var(--panel-up); } .cue:hover .rest { fill: #8d8885; } }
+@media (hover: hover) { .cue:hover { background: var(--panel-up); } .cue:hover .rest { stroke: #8d8885; } }
 .quiet { color: var(--blood-text); margin: 1rem 0 0; }
 .quiet:empty { display: none; }
 
@@ -115,6 +119,9 @@ td { color: var(--soft); }
 .code { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--panel); margin-block: 0 1.5rem; }
 pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; color: #ddd; }
 pre code { font-feature-settings: "calt" 1; font-palette: dark; font-variation-settings: "DRIP" 70, "FALL" 30; line-height: 1.75; }
+.ask { max-inline-size: 36rem; }
+.ask pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask b { font-weight: 400; color: var(--blood-text); }
 pre .sh { font-feature-settings: "calt" 0; }
 pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 .copy { display: grid; justify-items: end; align-content: start; padding: 1rem 1.25rem; }
@@ -149,8 +156,9 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
       <path fill-rule="evenodd" d="M196 0h23l7 7v18l-5 5 5 5v18l-7 7h-23zM209 12v12h5v-12zM209 36v12h5v-12zM231 60l9-60h13l9 60h-13l-1.3-10h-4.4l-1.3 10zM244.5 39h4l-2-17z"/>
       <path d="M265 0h13v47h14v13h-27z"/></g></svg></h1>
     <p class="lead">interface sounds for terminal apps and websites, written in Blood.<br>
-      <strong>fifteen cues</strong>, one for each thing an app does. <strong>no recordings</strong>: each is made when it is needed. bring <strong>your own set</strong> if you like.</p>
+      <strong>fifteen cues</strong>, one for each thing an app does. <strong>drops</strong>, <strong>heartbeats</strong> and the rush of blood in a vein. <strong>no recordings</strong>: each is made when it is needed.</p>
     <p class="why">a tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.</p>
+    <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up tymbal from <b>https://github.com/ouaickaka/tymbal</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
     <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a></p>
     </div>
     <button type="button" class="cicada" aria-label="A cicada. Press it to hear one of the cues"><canvas aria-hidden="true"></canvas></button>
@@ -160,6 +168,11 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
       <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p></div>
       <div class="main">
         <div class="bends">
+          <fieldset class="weight" data-tymbal="select" data-tymbal-weight="subtle" aria-label="Which set">
+            <label><input type="radio" name="set" value="blood" checked><span>Blood</span></label>
+            <label><input type="radio" name="set" value="chimes"><span>Chimes</span></label>
+            <label><input type="radio" name="set" value="midge"><span>Midge</span></label>
+          </fieldset>
           <fieldset class="weight" data-tymbal="select" data-tymbal-weight="subtle" aria-label="How much it matters">
             <label><input type="radio" name="weight" value="subtle"><span>Subtle</span></label>
             <label><input type="radio" name="weight" value="normal" checked><span>Normal</span></label>
@@ -186,11 +199,16 @@ async function sing(cue, how) {
   trouble.textContent = ear ? '' : 'This browser cannot play sound.';
   if (await tymbal.play(cue, how)) wake();
 }
+const tymbalSet = () => document.querySelector('[name=set]:checked').value;
+// Before the page's own sounds, so choosing a set is heard in that set.
+document.addEventListener('change', event => { if (event.target.name === 'set') tymbal.setSounds(tymbalSet()); }, true);
+tymbal.setSounds(tymbalSet());
 tymbal.bind();
 
 function light(button) {
-  const lit = button.querySelector('.lit');
-  const style = getComputedStyle(button);
+  const drawing = button.querySelector(`svg[data-set=${tymbalSet()}]`);
+  const lit = drawing.querySelector('.lit');
+  const style = getComputedStyle(drawing);
   const part = Number(style.getPropertyValue('--part')) * 100;
   const long = parseFloat(style.getPropertyValue('--long')) * 1000;
   lit.getAnimations().forEach(a => a.cancel());
@@ -204,7 +222,7 @@ document.addEventListener('click', event => {
   if (card) {
     sing(card.dataset.cue, { weight: document.querySelector('[name=weight]:checked').value, way: document.getElementById('back').checked ? 'back' : 'forward' });
     light(card);
-  } else if (mini) sing(mini.dataset.play, { weight: mini.dataset.weight, set: mini.dataset.set });
+  } else if (mini) sing(mini.dataset.play, { weight: mini.dataset.weight });
 });
 
 const timers = new WeakMap();
@@ -340,7 +358,7 @@ measure();
 new ResizeObserver(() => { if (size()) paint(); }).observe(canvas);
 const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
 let song = 0;
-document.querySelector('.cicada').addEventListener('click', () => sing(songs[song++ % songs.length], { set: 'midge' }));
+document.querySelector('.cicada').addEventListener('click', () => sing(songs[song++ % songs.length]));
 </script>
 </body>
 </html>

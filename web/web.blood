@@ -16,7 +16,11 @@ pub fn make(set: u32, cue: u32, weight: u32, back: u32, key: u32, take: u32, who
     if cue.to_u64() >= tymbal.CUES.len() { return 0 }
     let c = tymbal.CUES[cue.to_u64()]
     let h = how(weight, back, key, who)
-    let x = if set == 1 { tymbal.samples(midge_sounds.Wings {}, c, h, take.to_u64()) } else { tymbal.samples(tymbal.Chimes {}, c, h, take.to_u64()) }
+    let x = match set {
+        1 => tymbal.samples(tymbal.Chimes {}, c, h, take.to_u64()),
+        2 => tymbal.samples(midge_sounds.Wings {}, c, h, take.to_u64()),
+        _ => tymbal.samples(tymbal.Blood {}, c, h, take.to_u64()),
+    }
     let n = std.num.min(x.len(), out.len())
     for k in 0..n { out[k] = x[k].to_f32() }
     n.to_u32()

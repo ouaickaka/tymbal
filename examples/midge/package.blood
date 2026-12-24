@@ -1,7 +1,7 @@
 /// The sounds of midge (a terminal app), as an example of an app's own set.
 Package {
     name: "midge-sounds"
-    version: "0.1.0"
+    version: "0.2.0"
     entry: "midge_sounds.main"
     deps: [Dep { name: "tymbal", caps: [.Clock, .Fs, .Process], allow_ffi: true }]
     test_deps: []

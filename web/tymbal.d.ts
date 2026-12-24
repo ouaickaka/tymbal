@@ -1,5 +1,5 @@
 export type Cue = 'tap' | 'type' | 'select' | 'toggle' | 'open' | 'close' | 'navigate' | 'loading' | 'success' | 'ready' | 'attention' | 'warning' | 'error' | 'join' | 'all-done';
-export type SoundSet = 'chimes' | 'midge';
+export type SoundSet = 'blood' | 'chimes' | 'midge';
 export interface How {
   weight?: 'subtle' | 'normal' | 'strong';
   way?: 'forward' | 'back';

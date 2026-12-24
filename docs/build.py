@@ -25,11 +25,14 @@ def ribs(path):
 
 def cues(tmp):
     run(BLOOD, "build", "tymbal_cli.main", "--release", "-o", tmp / "cli")
-    run(tmp / "cli", "write", tmp / "cues")
+    run(BLOOD, "build", "midge_sounds.main", "--release", "-o", tmp / "midge")
+    run(tmp / "cli", "write", tmp / "blood")
+    run(tmp / "cli", "write", tmp / "chimes", "--chimes")
+    run(tmp / "midge", "write", tmp / "midge-cues")
     listed = subprocess.run([tmp / "cli", "list"], capture_output=True, text=True, check=True).stdout
     out = [dict(zip(("name", "job"), l.split("\t"))) for l in listed.splitlines()]
     for c in out:
-        c["ribs"], c["long"] = ribs(tmp / "cues" / f"{c['name']}.wav")
+        c["sets"] = {s: ribs(tmp / f / f"{c['name']}.wav") for s, f in {"blood": "blood", "chimes": "chimes", "midge": "midge-cues"}.items()}
     return out
 
 
@@ -116,28 +119,28 @@ def sections():
 
 
 def card(c):
-    bars = "".join(f'<rect x="{k * 5}" y="{round(24 - 22 * v, 1)}" width="2.5" height="{round(max(44 * v, 2), 1)}" rx="1.25"/>' for k, v in enumerate(c["ribs"]) if v > 0.04)
-    return (f'<li><button type="button" class="cue" data-cue="{c["name"]}" style="--long:{c["long"]}s;--part:{min(c["long"] / SPAN, 1):.2f}">'
-            f'<svg viewBox="0 0 {BARS * 5} 48" preserveAspectRatio="none" aria-hidden="true"><g class="rest">{bars}</g><g class="lit">{bars}</g></svg>'
-            f'<span class="name">{c["name"]}</span><span class="job">{c["job"]}</span></button></li>')
+    def drawing(name, bars, long):
+        path = "".join(f"M{k * 5 + 1.25} {24 - max(22 * v, 1):.1f}V{24 + max(22 * v, 1):.1f}" for k, v in enumerate(bars) if v > 0.04)
+        return (f'<svg data-set="{name}" style="--long:{long}s;--part:{min(long / SPAN, 1):.2f}" viewBox="0 0 {BARS * 5} 48" preserveAspectRatio="none" aria-hidden="true">'
+                f'<path class="rest" d="{path}"/><path class="lit" d="{path}"/></svg>')
+    drawings = "".join(drawing(s, *v) for s, v in c["sets"].items())
+    return f'<li><button type="button" class="cue" data-cue="{c["name"]}">{drawings}<span class="name">{c["name"]}</span><span class="job">{c["job"]}</span></button></li>'
 
 
 def main():
     with tempfile.TemporaryDirectory() as t:
         all_cues = cues(Path(t))
     parts = sections()
-    order = ["Install", "Quick start", "On the web", "Which cue?", "How it was called for", "Speaker", "Your own sounds", "What it takes care of", "Where it works", "Thanks", "License"]
+    order = ["With an agent", "Install", "Quick start", "On the web", "Which cue?", "How it was called for", "Speaker", "The sounds", "Your own sounds", "What it takes care of", "Where it works", "Thanks", "License"]
     slug = lambda s: re.sub(r"[^a-z]+", "-", s.lower()).strip("-")
-    midge = '<ul class="chips" aria-label="The midge set">' + "".join(f'<li><button type="button" class="mini" data-play="{c["name"]}" data-set="midge">{c["name"]}</button></li>' for c in all_cues) + "</ul>"
     body = ""
     for s in order:
-        extra = "<h3>Hear the midge set</h3>" + midge if s == "Your own sounds" else ""
         # The first words go beside the rest, under the heading.
         first = re.search(r"<p>.*?</p>", parts[s]) if "<div" in parts[s] or "<ul" in parts[s] else None
         side = first[0] if first else ""
         rest = parts[s].replace(side, "", 1) if side else parts[s]
-        body += f'<section id="{slug(s)}"><div class="side"><h2>{html.escape(s)}</h2>{side}</div><div class="main">{rest}{extra}</div></section>\n'
-    nav = "".join(f'<li><a href="#{slug(s)}">{html.escape(s)}</a></li>' for s in ["Install", "On the web", "Which cue?", "Your own sounds"])
+        body += f'<section id="{slug(s)}"><div class="side"><h2>{html.escape(s)}</h2>{side}</div><div class="main">{rest}</div></section>\n'
+    nav = "".join(f'<li><a href="#{slug(s)}">{html.escape(s)}</a></li>' for s in ["With an agent", "On the web", "Which cue?", "Your own sounds"])
     page = (ROOT / "docs/page.html").read_text()
     for mark, value in {"NAV": nav, "CUES": "".join(card(c) for c in all_cues), "BODY": body, "ENGINE": engine()}.items():
         page = page.replace(f"<!--{mark}-->", value)

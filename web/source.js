@@ -4,14 +4,14 @@
 /** Every cue, in the order the engine numbers them. */
 export const cues = ['tap', 'type', 'select', 'toggle', 'open', 'close', 'navigate', 'loading', 'success', 'ready', 'attention', 'warning', 'error', 'join', 'all-done'];
 /** The sets of sounds there are. */
-export const sets = ['chimes', 'midge'];
+export const sets = ['blood', 'chimes', 'midge'];
 
 const WEIGHTS = ['subtle', 'normal', 'strong'], KEYS = ['letter', 'space', 'delete', 'enter'];
 const TAKES = { type: 8, select: 4, tap: 4 }, OFTEN = new Set(['type', 'select', 'tap', 'toggle']);
 const BENDS = new Set(['select', 'toggle', 'navigate']), VOICED = new Set(['ready', 'attention', 'join']);
 const RATE = 48000, LONGEST = 1.6 * RATE;
 
-let context, master, sleep, engine, turn = 0, volume = 1, enabled = true, set = 'chimes';
+let context, master, sleep, engine, turn = 0, volume = 1, enabled = true, set = 'blood';
 const made = new Map(), last = new Map(), names = new TextEncoder();
 
 const load = () => engine ??= (async () => {
@@ -55,7 +55,7 @@ const one = (value, all, otherwise) => all.includes(value) ? value : otherwise;
 /**
  * Plays a cue. Never throws, and is silent where a browser cannot or may not play.
  * @param {string} [cue] One of `cues`.
- * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'chimes' | 'midge', volume?: number }} [how]
+ * @param {{ weight?: 'subtle' | 'normal' | 'strong', way?: 'forward' | 'back', key?: 'letter' | 'space' | 'delete' | 'enter', who?: string, set?: 'blood' | 'chimes' | 'midge', volume?: number }} [how]
  * @returns {Promise<boolean>} Whether it was played.
  */
 export async function play(cue = 'tap', how = {}) {

@@ -33,10 +33,10 @@ fn heard(x: [f64], low: f64, high: f64, from: f64, to: f64) -> f64 {
     best
 }
 
-test "every sound starts and ends in silence, is as strong as it should be, and is short" {
+fn sound_ones<S: Sounds>(sounds: S) {
     for c in CUES { for w in WEIGHTS { for way in WAYS {
         for take in 0..takes(c) {
-            let x = samples(Chimes {}, c, How { weight: w, way }, take)
+            let x = samples(sounds, c, How { weight: w, way }, take)
             assert std.f64.abs(x[0]) < 0.03 && std.f64.abs(x[x.len() - 1]) < 0.0001
             let now = strongest(x)
             assert now <= loudness(c, w) * 1.01 && now > loudness(c, w) * 0.9
@@ -50,10 +50,36 @@ test "every sound starts and ends in silence, is as strong as it should be, and 
     } } }
 }
 
+test "every sound starts and ends in silence, is as strong as it should be, and is short" {
+    sound_ones(Blood {})
+    sound_ones(Chimes {})
+}
+
+/// How much of a sound a laptop's speakers can play: what is left above 180 Hz.
+fn above(x: [f64]) -> f64 {
+    let all: f64 = 0.0
+    let high: f64 = 0.0
+    let low: f64 = 0.0
+    let lower: f64 = 0.0
+    let k = 1.0 - std.f64.exp(-2.0 * std.f64.PI * 180.0 / RATE.to_f64())
+    for v in x { low += (v - low) * k; let h = v - low; lower += (h - lower) * k; let hh = h - lower; all += v * v; high += hh * hh }
+    std.f64.sqrt(high / all)
+}
+
+test "a heartbeat is still there on a laptop" {
+    for c in CUES { assert above(samples(Blood {}, c, How {})) > 0.35 }
+}
+
+test "a drop rises, and the pool it falls in is yours" {
+    let x = render([Layer { body: .Pure, hz: 700.0, from: 364.0, over: 0.045, hold: 0.012, fall: 0.05 }], 0.1)
+    assert heard(x, 300.0, 900.0, 0.0, 0.012) < heard(x, 300.0, 900.0, 0.05, 0.07) - 150.0
+    assert samples(Blood {}, .Ready, How { who: "fabre" }) != samples(Blood {}, .Ready, How { who: "treat" })
+}
+
 test "what carries a meaning is the same every time, and what is heard often is not" {
     for c in CUES {
-        assert samples(Chimes {}, c, How {}, 0) == samples(Chimes {}, c, How {}, 0)
-        if takes(c) > 1 { assert samples(Chimes {}, c, How {}, 0) != samples(Chimes {}, c, How {}, 1) }
+        assert samples(Blood {}, c, How {}, 0) == samples(Blood {}, c, How {}, 0)
+        if takes(c) > 1 { assert samples(Blood {}, c, How {}, 0) != samples(Blood {}, c, How {}, 1) }
     }
 }
 
@@ -61,6 +87,7 @@ test "each weight is its own arrangement, not a volume" {
     for c in CUES {
         if c == .Join || c == .AllDone { continue }
         assert chimes(c, How { weight: .Strong }, 1.0).len() > chimes(c, How { weight: .Subtle }, 1.0).len()
+        assert bleed(c, How { weight: .Strong }, 1.0).len() > bleed(c, How { weight: .Subtle }, 1.0).len()
     }
 }
 
