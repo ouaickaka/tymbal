@@ -1,6 +1,6 @@
 {
   "name": "tymbal",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Interface sounds for the web and the terminal, made by the same Blood code. No recordings, no dependencies.",
   "type": "module",
   "exports": {

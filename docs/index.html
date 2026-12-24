@@ -222,7 +222,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <section id="with-an-agent"><div class="side"><h2>With an agent</h2><p>Paste this to it:</p></div><div class="main">
 <div class="code"><pre tabindex="0"><code id="code-1"><span class="sh">Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-1" aria-label="Copy code 1">copy</button><span class="tip" role="status"></span></span></div>
 <p><a href="https://github.com/ouaickaka/tymbal/blob/main/skills/tymbal/SKILL.md">The skill</a> tells it how to install tymbal in a terminal app or on a website, which cue fits which moment, and to leave you a way to turn it off. To keep it, copy <code>skills/tymbal</code> into your agent's skills folder.</p></div></section>
-<section id="install"><div class="side"><h2>Install</h2><p>It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-2"><span class="sh">blood pkg add github:ouaickaka/tymbal@v0.3.1 --path tymbal --caps Clock,Fs,Process --allow-ffi</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-2" aria-label="Copy command 2">copy</button><span class="tip" role="status"></span></span></div>
+<section id="install"><div class="side"><h2>Install</h2><p>It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-2"><span class="sh">blood pkg add github:ouaickaka/tymbal@v0.4.0 --path tymbal --caps Clock,Fs,Process --allow-ffi</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-2" aria-label="Copy command 2">copy</button><span class="tip" role="status"></span></span></div>
 </div></section>
 <section id="quick-start"><div class="side"><h2>Quick start</h2><p><code>provide { tymbal.AudioSys }</code> has to be in your <code>main</code>. Blood lets an app hand out access to the system there and nowhere else.</p></div><div class="main"><div class="code"><pre tabindex="0"><code id="code-3">pub fn main() needs { std.sys.Host } {
     provide { tymbal.AudioSys } {
@@ -239,7 +239,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 &lt;label data-tymbal="toggle"&gt;&lt;input type="checkbox"&gt; Dark mode&lt;/label&gt;
 
 &lt;script type="module"&gt;
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.1/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js';
   bind();
 &lt;/script&gt;</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-4" aria-label="Copy code 4">copy</button><span class="tip" role="status"></span></span></div>
 <p>With a bundler, or for the types, install it:</p>

@@ -21,7 +21,7 @@ Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.
 ## Install
 
 ```sh
-blood pkg add github:ouaickaka/tymbal@v0.3.1 --path tymbal --caps Clock,Fs,Process --allow-ffi
+blood pkg add github:ouaickaka/tymbal@v0.4.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
 ```
 
 It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.
@@ -51,7 +51,7 @@ The same code, compiled to WebAssembly: one file, 31 KB compressed, and the soun
 <label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.1/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js';
   bind();
 </script>
 ```
