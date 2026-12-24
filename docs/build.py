@@ -7,6 +7,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BLOOD = os.environ.get("BLOOD", str(Path.home() / ".local/blood/blood"))
 BARS, SPAN = 44, 1.1
+# The pictures beside each moment, from https://github.com/ouaickaka/venation. Kept in docs/icons.
+ICONS = {
+    "A message or command is sent": "send", "A key is typed": "quill", "The choice in a list or menu moves": "play", "A completion is accepted": "plus",
+    "A setting is switched on or off": "settings", "A menu, panel or palette opens or closes": "book", "A dialog opens or closes": "chat", "Something is deleted": "trash",
+    "Another tab, page or chat": "folder", "Undo, redo": "undo", "Copied, saved": "copy", "A build, test run or download starts": "build", "It finished": "check",
+    "It was deployed, published or paid": "crown", "It finished with warnings, or is retrying": "warning", "It failed, or was refused": "skull", "What was typed is not valid": "close",
+    "An agent has answered": "bot", "Long work finished while you were away": "moon", "An agent needs a yes or an answer": "bell", "A reminder is due": "clock",
+    "Work is stopped by hand": "pause", "A new agent, person or connection": "user", "Several things were running, and all went well": "candle",
+    "Each word of a reply, each line of a log, each command an agent runs": "mute",
+}
 
 
 def run(*args):
@@ -59,9 +69,10 @@ def table(lines, title):
     rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
     head, body = rows[0], rows[2:]
     plays = title == "Which cue?"
-    out = [f'<div class="table" role="region" tabindex="0" aria-label="{html.escape(title)}"><table><thead><tr>' + "".join(f"<th scope=\"col\">{inline(h)}</th>" for h in head) + "</tr></thead><tbody>"]
+    out = [f'<div class="table{" moments" if plays else ""}" role="region" tabindex="0" aria-label="{html.escape(title)}"><table><thead><tr>' + "".join(f"<th scope=\"col\">{inline(h)}</th>" for h in head) + "</tr></thead><tbody>"]
     for r in body:
-        cells = [f'<th scope="row">{inline(r[0])}</th>']
+        picture = re.sub(r' xmlns="[^"]*"', ' aria-hidden="true"', (ROOT / f"docs/icons/{ICONS[r[0]]}.svg").read_text().strip()) if plays else ""
+        cells = [f'<th scope="row">{picture}<span>{inline(r[0])}</span></th>' if plays else f'<th scope="row">{inline(r[0])}</th>']
         for k, c in enumerate(r[1:], 1):
             text = inline(c)
             if plays and k == 1:

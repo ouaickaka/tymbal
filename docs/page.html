@@ -62,6 +62,7 @@ header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); 
 .cicada { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .stage { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.7s; }
 .swarm { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.swarm svg { display: block; }
 .swarm span { position: absolute; inset: 0 auto auto 0; white-space: pre; will-change: transform; line-height: 1; }
 .singing .stage { opacity: 1; transition-duration: 0.2s; }
 .singing { user-select: none; -webkit-user-select: none; }
@@ -131,6 +132,12 @@ th, td { text-align: start; vertical-align: baseline; padding: 0.4375rem 1.5rem 
 thead th { color: var(--soft); padding-block-end: 0.75rem; text-transform: lowercase; }
 tbody th { inline-size: 44%; }
 td { color: var(--soft); }
+.moments tbody th { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 1rem; inline-size: auto; }
+.moments svg { color: var(--soft); }
+.moments tbody tr > * { vertical-align: top; }
+.moments .mini { min-block-size: 0; }
+@container (width < 38rem) { .moments td { padding-inline-start: 2.5rem; } }
+@media (hover: hover) { .moments tr:hover svg { color: var(--ink); } }
 @media (hover: hover) { tbody tr:hover { background: var(--panel); } }
 @container (width < 38rem) {
   table, tbody, tr, th, td { display: block; }
@@ -187,7 +194,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
       <strong>fifteen cues</strong>, one for each thing an app does. <strong>drops</strong>, <strong>heartbeats</strong> and the rush of blood in a vein. <strong>no recordings</strong>: each is made when it is needed.</p>
     <p class="why">a tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.</p>
     <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up tymbal from <b>https://github.com/ouaickaka/tymbal</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
-    <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a></p>
+    <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a> <a href="https://ouaickaka.github.io/venation/">venation, its icons &#8599;&#xFE0E;</a></p>
     </div>
     <figure class="insect"><button type="button" class="cicada" aria-label="A cicada. Press it to hear a cue, or hold it down to hear it sing"><canvas aria-hidden="true"></canvas></button><figcaption>press it. then hold it down.</figcaption></figure>
   </header>
@@ -456,6 +463,10 @@ const middle = () => { const r = cicada.getBoundingClientRect(); return [r.x + r
 /** The words on the screen, as copies that can fly. The page itself is only hidden, never changed. */
 function lift() {
   const words = [], [mx, my] = middle();
+  const add = (copy, r) => {
+    copy.style.transform = `translate(${r.x}px,${r.y}px)`;
+    words.push({ copy, x: r.x, y: r.y, w: r.width, h: r.height, far: Math.hypot(r.x - mx, r.y - my), turn: Math.random() * 6.28, speed: 0.5 + Math.random() * 0.7, wide: 0.75 + Math.random() * 0.75, tilt: Math.random() - 0.5, out: 0 });
+  };
   for (const block of document.querySelectorAll('nav a, .lead, .why, .out a, .insect figcaption, .side h2, .side p, .main > p, .weight span, .back, tbody th, tbody td')) {
     const box = block.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight || !box.width) continue;
@@ -467,8 +478,14 @@ function lift() {
       if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
       const copy = document.createElement('span'), stamped = node.parentElement.closest('strong');
       copy.textContent = m[0];
-      copy.style.cssText = `font:${look.font};letter-spacing:${look.letterSpacing};text-transform:${look.textTransform};color:${look.color};${stamped ? 'background:var(--blood);padding:.2em .3em;margin:-.2em -.3em;' : ''}transform:translate(${r.x}px,${r.y}px)`;
-      words.push({ copy, x: r.x, y: r.y, w: r.width, h: r.height, far: Math.hypot(r.x - mx, r.y - my), turn: Math.random() * 6.28, speed: 0.5 + Math.random() * 0.7, wide: 0.75 + Math.random() * 0.75, tilt: Math.random() - 0.5, out: 0 });
+      copy.style.cssText = `font:${look.font};letter-spacing:${look.letterSpacing};text-transform:${look.textTransform};color:${look.color};${stamped ? 'background:var(--blood);padding:.2em .3em;margin:-.2em -.3em;' : ''}`;
+      add(copy, r);
+    }
+    for (const icon of block.querySelectorAll('svg')) {
+      const copy = document.createElement('span');
+      copy.style.color = getComputedStyle(icon).color;
+      copy.append(icon.cloneNode(true));
+      add(copy, icon.getBoundingClientRect());
     }
     block.classList.add('away');
     held.blocks.push(block);
