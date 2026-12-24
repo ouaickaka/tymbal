@@ -4,6 +4,7 @@ const WEIGHTS: [Weight; 3] = [.Subtle, .Normal, .Strong]
 const WAYS: [Way; 2] = [.Forward, .Back]
 
 /// A set an app might bring: one hum for everything.
+@derive(Copy)
 struct Hum {}
 
 const HUM: Body = Body.Stack { levels: [1.0, 0.3, 0.2, 0.0, 0.0, 0.0] }
@@ -141,4 +142,35 @@ test "no two recordings share a number" {
     // Typing has 8 recordings, choosing 4 each way, an answer 1 for each voice; by weight and volume.
     let voices: u64 = if voice_number("fabre") == voice_number("") { 1 } else { 2 }
     assert count == (8 + 4 * 2 + voices) * 3 * 2
+}
+
+test "one recording is never played twice running, whatever is played between" {
+    let s = Speaker.new("x", Hum {})
+    let before: Map<Cue, u64> = Map.new<Cue, u64>()
+    let now: u64 = 1_000_000_000
+    for k in 0..200u64 {
+        // Three others between one choice and the next, which used to bring the same one round again.
+        let c = [Cue.Select, .Open, .Close, .Type][k % 4]
+        now += 500_000_000
+        let .Some(take) = s.due(c, now) else { assert false; return }
+        assert take < takes(c)
+        if takes(c) > 1 { if before.lookup(c) is .Some(b) { assert b != take } }
+        before.insert(c, take)
+    }
+}
+
+test "ten jobs ending together are one sound, and off is silent" {
+    let s = Speaker.new("x", Hum {})
+    let heard: u64 = 0
+    for k in 0..10u64 { if s.due(.Success, 5_000_000_000 + k * 20_000_000) is .Some(_) { heard += 1 } }
+    assert heard == 1
+    // Another cue is not held back by it, and neither is the same one later.
+    assert s.due(.Error, 5_100_000_000) is .Some(_)
+    assert s.due(.Success, 5_500_000_000) is .Some(_)
+    s.set_on(false)
+    assert s.due(.Success, 9_000_000_000) is .None
+    s.set_on(true); s.set_volume(0.0)
+    assert s.due(.Success, 9_000_000_000) is .None
+    s.set_volume(7.0)
+    assert s.volume == 1.0 && s.due(.Success, 9_000_000_000) is .Some(_)
 }

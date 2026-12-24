@@ -3,6 +3,7 @@
 /// and wherever something goes wrong, silently: an app must not stop because a sound could not be made.
 namespace tymbal
 
+@derive(Copy)
 @repr(C)
 struct SoundId { id: u32 }
 
@@ -25,13 +26,15 @@ pub struct Speaker<S> {
     on: bool = true
     /// Which recording is ready under which number.
     ready: Map<u64, u32>
-    /// When each cue last played.
-    last: Map<Cue, u64>
-    turn: u64 = 0
+    last: Map<Cue, Played>
 }
 
+/// When a cue last played, and how many times it has.
+@derive(Copy)
+struct Played { at: u64, times: u64 }
+
 pub fn Speaker.new<S: Sounds>(dir: str, move sounds: S) -> Speaker<S> {
-    Speaker { dir: dir.clone(), sounds, ready: Map.new<u64, u32>(), last: Map.new<Cue, u64>() }
+    Speaker { dir: dir.clone(), sounds, ready: Map.new<u64, u32>(), last: Map.new<Cue, Played>() }
 }
 
 /// Off is silent from the next cue on. The app keeps the choice; nothing here is saved.
@@ -48,14 +51,21 @@ fn gap(c: Cue) -> u64 { match c { .Type | .Select | .Tap | .Toggle => 40, _ => 4
 
 /// Plays a cue and returns at once.
 pub fn Speaker.play<S: Sounds>(mut s: Speaker<S>, c: Cue, how: How = How {}) needs { AudioSys, std.sys.Fs, std.sys.Process, std.sys.Clock } {
-    if !s.on || s.volume == 0.0 { return }
-    let now = std.sys.Clock.now()
-    if s.last.lookup(c) is .Some(before) { if now - before < gap(c) * 1_000_000 { return } }
-    s.last.insert(c, now)
-    // Steps through the recordings without playing one twice running.
-    s.turn += 1
-    let take = s.turn * 3 % takes(c)
+    let .Some(take) = s.due(c, std.sys.Clock.now()) else { return }
     if s.load(c, how, take) is .Some(id) { sound(id, s, c, how, take) }
+}
+
+/// Which recording of a cue to play now, or none if it should stay silent.
+fn Speaker.due<S: Sounds>(mut s: Speaker<S>, c: Cue, now: u64) -> Option<u64> {
+    if !s.on || s.volume == 0.0 { return .None }
+    let times: u64 = 0
+    if s.last.lookup(c) is .Some(before) {
+        if now - before.at < gap(c) * 1_000_000 { return .None }
+        times = before.times + 1
+    }
+    s.last.insert(c, Played { at: now, times })
+    // Threes go round eight and round four without meeting the same one twice running.
+    .Some(times * 3 % takes(c))
 }
 
 /// Makes cues ahead of time, so the first of each is as quick as the rest.

@@ -5,6 +5,7 @@ namespace tymbal
 /// A high C.
 const HIGH: f64 = 1046.5
 
+@derive(Copy)
 pub struct Chimes {}
 
 impl Sounds for Chimes {

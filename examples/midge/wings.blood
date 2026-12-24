@@ -43,10 +43,18 @@ fn pair(at: f64, hold: f64, fall: f64) -> Vec<tymbal.Layer> {
 }
 
 fn wings(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+    match c {
+        .Type | .Tap | .Select | .Toggle => touches(c, how, drift),
+        .Open | .Close | .Navigate | .Loading => moves(c, how, drift),
+        .Success | .Ready | .Attention | .Warning | .Error | .Join | .AllDone => outcomes(c, how, drift),
+    }
+}
+
+/// What answers a hand: over before the next key.
+fn touches(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
     let subtle = how.weight == .Subtle
     let strong = how.weight == .Strong
     let back = how.way == .Back
-    let v = tymbal.voice_of(how.who)
     let out: Vec<tymbal.Layer> = []
     match c {
         // A few beats of a wing. The big keys are bigger midges.
@@ -71,6 +79,18 @@ fn wings(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
             out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: if back { low } else { high }, from: if back { high } else { low }, over: 0.045, rise: 0.002, hold: 0.04, fall: 0.018 })
             tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: (if back { low } else { high }) * 1.5, at: 0.045, rise: 0.003, hold: 0.02, fall: 0.03, level: 0.5 })
         }
+        _ => {}
+    }
+    out
+}
+
+/// What comes, goes or goes on.
+fn moves(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let out: Vec<tymbal.Layer> = []
+    match c {
         .Open => {
             out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 1.25, from: HER * 0.7, over: 0.11, rise: 0.03, hold: 0.06, fall: 0.03 })
             tymbal.also(mut out, !subtle, tymbal.Layer { body: .Air, hz: 1600.0, from: 700.0, over: 0.10, q: 1.4, rise: 0.05, fall: 0.03, level: 0.35 })
@@ -92,6 +112,19 @@ fn wings(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
             out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 0.8, rise: 0.16, hold: 0.10, fall: 0.07 })
             tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 1.2, at: 0.05, rise: 0.18, hold: 0.10, fall: 0.08, level: 0.5 })
         }
+        _ => {}
+    }
+    out
+}
+
+/// What has happened, and to whom.
+fn outcomes(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let v = tymbal.voice_of(how.who)
+    let out: Vec<tymbal.Layer> = []
+    match c {
         .Success => {
             for l in pair(0.0, if subtle { 0.10 } else { 0.18 }, if subtle { 0.04 } else { 0.08 }) { out.push(l) }
             tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: MEET / 2.0, from: MEET / 2.0 * 0.85, over: 0.12, at: 0.16, rise: 0.03, hold: 0.12, fall: 0.10, level: 0.45 })
@@ -137,6 +170,7 @@ fn wings(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
                 out.push(tymbal.Layer { body: if him { HIS } else { HERS }, wander: WANDER, hz: MEET / times, from, over: 0.55 - at, at, rise: 0.10, hold: 0.62 - at, fall: 0.11, level: if times == 2.0 { 0.45 } else { 0.7 } })
             }
         }
+        _ => {}
     }
     out
 }

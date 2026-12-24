@@ -43,12 +43,18 @@ fn rush(mut out: Vec<Layer>, at: f64, from: f64, hz: f64, swell: f64, fall: f64,
 }
 
 fn bleed(c: Cue, how: How, drift: f64) -> Vec<Layer> {
+    match c {
+        .Type | .Tap | .Select | .Toggle => touches(c, how, drift),
+        .Open | .Close | .Navigate | .Loading => moves(c, how, drift),
+        .Success | .Ready | .Attention | .Warning | .Error | .Join | .AllDone => outcomes(c, how, drift),
+    }
+}
+
+/// What answers a hand: over before the next key.
+fn touches(c: Cue, how: How, drift: f64) -> Vec<Layer> {
     let subtle = how.weight == .Subtle
     let strong = how.weight == .Strong
     let back = how.way == .Back
-    let v = voice_of(how.who)
-    // A bot's, a person's or a job's own pool: how deep it is.
-    let pool = (if v.low { 430.0 } else { 720.0 }) * v.note
     let out: Vec<Layer> = []
     match c {
         // Drops of different sizes, as in rain. Big keys are big drops.
@@ -75,6 +81,18 @@ fn bleed(c: Cue, how: How, drift: f64) -> Vec<Layer> {
             out.push(Layer { body: .Pure, hz: if back { 230.0 } else { 760.0 }, from: if back { 620.0 } else { 300.0 }, over: 0.05, at: 0.008, rise: 0.003, hold: 0.018, fall: 0.016 })
             if strong { thump(mut out, 0.02, 120.0, 0.05, 0.6) }
         }
+        _ => {}
+    }
+    out
+}
+
+/// What comes, goes or goes on.
+fn moves(c: Cue, how: How, drift: f64) -> Vec<Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let out: Vec<Layer> = []
+    match c {
         .Open => {
             rush(mut out, 0.0, 260.0, 1000.0, 0.06, 0.035, 1.0)
             if !subtle { drop(mut out, 0.085, 560.0, 0.025, 0.35) }
@@ -96,6 +114,20 @@ fn bleed(c: Cue, how: How, drift: f64) -> Vec<Layer> {
             if !subtle { rush(mut out, 0.34, 320.0, 620.0, 0.08, 0.06, 0.7) }
             if strong { beat(mut out, 0.03, 0.15, 0.5) }
         }
+        _ => {}
+    }
+    out
+}
+
+/// What has happened, and to whom.
+fn outcomes(c: Cue, how: How, drift: f64) -> Vec<Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let v = voice_of(how.who)
+    // A bot's, a person's or a job's own pool: how deep it is.
+    let pool = (if v.low { 430.0 } else { 720.0 }) * v.note
+    let out: Vec<Layer> = []
+    match c {
         // Three drops, each higher, in tune: C, G and E.
         .Success => {
             drop(mut out, 0.0, 523.25, 0.07, 1.0)
@@ -145,6 +177,7 @@ fn bleed(c: Cue, how: How, drift: f64) -> Vec<Layer> {
             for k in 0..6 { drop(mut out, at[k], hz[k], 0.05 + 0.01 * k.to_f64(), 0.55 + 0.07 * k.to_f64()) }
             beat(mut out, 0.62, 0.20, 0.8)
         }
+        _ => {}
     }
     out
 }

@@ -11,8 +11,8 @@ const TAKES = { type: 8, select: 4, tap: 4 }, OFTEN = new Set(['type', 'select',
 const BENDS = new Set(['select', 'toggle', 'navigate']), VOICED = new Set(['ready', 'attention', 'join']);
 const RATE = 48000, LONGEST = 1.6 * RATE;
 
-let context, master, sleep, engine, turn = 0, volume = 1, enabled = true, set = 'blood';
-const made = new Map(), last = new Map(), names = new TextEncoder();
+let context, master, sleep, engine, volume = 1, enabled = true, set = 'blood';
+const made = new Map(), last = new Map(), times = new Map(), names = new TextEncoder();
 
 const load = () => engine ??= (async () => {
   const bytes = Uint8Array.from(atob(WASM), c => c.charCodeAt(0));
@@ -73,7 +73,8 @@ export async function play(cue = 'tap', how = {}) {
       weight: one(how.weight, WEIGHTS, 'normal'), way: BENDS.has(cue) ? one(how.way, ['forward', 'back'], 'forward') : 'forward',
       key: cue === 'type' ? one(how.key, KEYS, 'letter') : 'letter', who: VOICED.has(cue) ? String(how.who ?? '') : '',
     };
-    const from = one(how.set, sets, set), take = ++turn * 3 % (TAKES[cue] ?? 1);
+    const from = one(how.set, sets, set), turn = times.get(cue) ?? 0, take = turn * 3 % (TAKES[cue] ?? 1);
+    times.set(cue, turn + 1);
     const resumed = context.state === 'running' || Promise.race([context.resume().then(() => true), new Promise(r => setTimeout(r, 300, false))]);
     const id = [from, cue, asked.weight, asked.way, asked.key, take, asked.who].join('|');
     if (!made.has(id)) {

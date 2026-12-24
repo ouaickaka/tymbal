@@ -1,7 +1,7 @@
 /// `tymbal` from the shell.
 Package {
     name: "tymbal-cli"
-    version: "0.3.0"
+    version: "0.3.1"
     entry: "tymbal_cli.main"
     deps: [Dep { name: "tymbal", caps: [.Clock, .Fs, .Process], allow_ffi: true }]
 }

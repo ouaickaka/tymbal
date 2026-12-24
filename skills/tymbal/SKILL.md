@@ -14,7 +14,7 @@ First find out which kind of project this is: `package.blood` means a terminal a
 1. Install it, in the folder of the app's `package.blood`:
 
    ```sh
-   blood pkg add github:ouaickaka/tymbal@v0.3.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+   blood pkg add github:ouaickaka/tymbal@v0.3.1 --path tymbal --caps Clock,Fs,Process --allow-ffi
    ```
 
 2. Open the sound system in `main`. **It has to be `main`:** Blood refuses `provide { tymbal.AudioSys }` in any other function. If the app already has a `provide` there, add `tymbal.AudioSys` to it.
@@ -59,21 +59,21 @@ It plays on macOS and Linux. On Windows it is silent.
 
    ```html
    <script type="module">
-     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js';
+     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.1/web/tymbal.js';
      bind();
    </script>
    ```
 
-   For a bundler, download that one file (79 KB, 31 KB compressed) and `web/tymbal.d.ts`, for types, into the project. It is not on npm.
+   With a `package.json` and a bundler, `npm install tymbal` (use the project's own package manager) and `import { bind } from 'tymbal'`. Types for TypeScript come with it.
 
    A page whose code is a plain `<script>` cannot see a module's imports. Load it like this instead, which also leaves the page working if the file cannot be fetched:
 
    ```js
    let play = () => {};
-   import('https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.0/web/tymbal.js').then(t => { play = t.play; t.bind(); }, () => {});
+   import('https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.3.1/web/tymbal.js').then(t => { play = t.play; t.bind(); }, () => {});
    ```
 
-2. Mark what should make a sound. `bind()` also covers what is added later, so call it once. In React: `useEffect(() => bind(), [])`.
+2. Mark what should make a sound. `bind()` also covers what is added later, so call it once. In React: `useEffect(() => bind(), [])`, in a client component if the framework has them. Vue: `onMounted`. Svelte: `onMount(() => bind())`.
 
    ```html
    <button data-tymbal="tap">Save</button>
