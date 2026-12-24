@@ -193,7 +193,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
   </header>
   <main>
     <section id="hear-them">
-      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p></div>
+      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p><p>the cicada sings with whatever is chosen here. hold it again after you change something.</p></div>
       <div class="main">
         <div class="bends">
           <fieldset class="weight" data-tymbal="select" data-tymbal-weight="subtle" aria-label="Which set">
@@ -239,7 +239,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 <div class="code"><pre tabindex="0"><code id="code-5"><span class="sh">play('success');
 play('attention', { who: 'fabre', weight: 'strong' });</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-5" aria-label="Copy code 5">copy</button><span class="tip" role="status"></span></span></div>
 <div class="table" role="region" tabindex="0" aria-label="On the web"><table><thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>bind(root)</code></th><td data-label="What it does">Gives a sound to everything marked, now or later. Returns a function that undoes it</td></tr><tr><th scope="row"><code>play(cue, how)</code></th><td data-label="What it does">Plays a cue. <code>how</code> takes <code>weight</code>, <code>way</code>, <code>key</code>, <code>who</code>, <code>set</code>, <code>volume</code> and <code>after</code>, in seconds</td></tr><tr><th scope="row"><code>unlock()</code></th><td data-label="What it does">From a click, gets everything ready and says whether sound can play</td></tr><tr><th scope="row"><code>setEnabled(on)</code>, <code>setVolume(0 to 1)</code></th><td data-label="What it does">Your app keeps the settings; tymbal saves none</td></tr><tr><th scope="row"><code>setSounds('chimes')</code></th><td data-label="What it does">Changes the set: <code>'blood'</code>, <code>'chimes'</code> or <code>'midge'</code></td></tr></tbody></table></div>
-<p><code>data-tymbal-weight</code>, <code>data-tymbal-who</code>, <code>data-tymbal-set</code> and <code>data-tymbal-way</code> work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent. Browsers allow no sound until someone has clicked or typed.</p></div></section>
+<p><code>data-tymbal-weight</code>, <code>data-tymbal-who</code>, <code>data-tymbal-set</code> and <code>data-tymbal-way</code> work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent, and so does a form the browser refuses to send. Browsers allow no sound until someone has clicked or typed.</p></div></section>
 <section id="which-cue"><div class="side"><h2>Which cue?</h2><p>Pick by the job, not by the sound.</p></div><div class="main">
 <div class="table" role="region" tabindex="0" aria-label="Which cue?"><table><thead><tr><th scope="col">Moment</th><th scope="col">Cue</th><th scope="col">How</th></tr></thead><tbody><tr><th scope="row">A message or command is sent</th><td data-label="Cue"><button type="button" class="mini" data-play="tap" data-weight="normal" aria-label="Play tap, normal">Tap</button></td><td class="empty"></td></tr><tr><th scope="row">A key is typed</th><td data-label="Cue"><button type="button" class="mini" data-play="type" data-weight="normal" aria-label="Play type, normal">Type</button></td><td data-label="How"><code>key</code> for space, delete and enter</td></tr><tr><th scope="row">The choice in a list or menu moves</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td data-label="How"><code>way: .Back</code> for up</td></tr><tr><th scope="row">A completion is accepted</th><td data-label="Cue"><button type="button" class="mini" data-play="select" data-weight="normal" aria-label="Play select, normal">Select</button></td><td class="empty"></td></tr><tr><th scope="row">A setting is switched on or off</th><td data-label="Cue"><button type="button" class="mini" data-play="toggle" data-weight="normal" aria-label="Play toggle, normal">Toggle</button></td><td data-label="How"><code>way: .Back</code> for off</td></tr><tr><th scope="row">A menu, panel or palette opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="subtle" aria-label="Play open, subtle">Open</button> <button type="button" class="mini" data-play="close" data-weight="subtle" aria-label="Play close, subtle">Close</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A dialog opens or closes</th><td data-label="Cue"><button type="button" class="mini" data-play="open" data-weight="normal" aria-label="Play open, normal">Open</button> <button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">Something is deleted</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="strong" aria-label="Play close, strong">Close</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">Another tab, page or chat</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="normal" aria-label="Play navigate, normal">Navigate</button></td><td data-label="How"><code>way: .Back</code> for the previous one</td></tr><tr><th scope="row">Undo, redo</th><td data-label="Cue"><button type="button" class="mini" data-play="navigate" data-weight="subtle" aria-label="Play navigate, subtle">Navigate</button></td><td data-label="How"><code>.Subtle</code>, <code>way: .Back</code> for undo</td></tr><tr><th scope="row">Copied, saved</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="subtle" aria-label="Play success, subtle">Success</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">A build, test run or download starts</th><td data-label="Cue"><button type="button" class="mini" data-play="loading" data-weight="normal" aria-label="Play loading, normal">Loading</button></td><td class="empty"></td></tr><tr><th scope="row">It finished</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="normal" aria-label="Play success, normal">Success</button></td><td class="empty"></td></tr><tr><th scope="row">It was deployed, published or paid</th><td data-label="Cue"><button type="button" class="mini" data-play="success" data-weight="strong" aria-label="Play success, strong">Success</button></td><td data-label="How"><code>.Strong</code></td></tr><tr><th scope="row">It finished with warnings, or is retrying</th><td data-label="Cue"><button type="button" class="mini" data-play="warning" data-weight="normal" aria-label="Play warning, normal">Warning</button></td><td class="empty"></td></tr><tr><th scope="row">It failed, or was refused</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="normal" aria-label="Play error, normal">Error</button></td><td class="empty"></td></tr><tr><th scope="row">What was typed is not valid</th><td data-label="Cue"><button type="button" class="mini" data-play="error" data-weight="subtle" aria-label="Play error, subtle">Error</button></td><td data-label="How"><code>.Subtle</code></td></tr><tr><th scope="row">An agent has answered</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="subtle" aria-label="Play ready, subtle">Ready</button></td><td data-label="How"><code>.Subtle</code>, <code>who</code></td></tr><tr><th scope="row">Long work finished while you were away</th><td data-label="Cue"><button type="button" class="mini" data-play="ready" data-weight="strong" aria-label="Play ready, strong">Ready</button></td><td data-label="How"><code>.Strong</code>, <code>who</code></td></tr><tr><th scope="row">An agent needs a yes or an answer</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">A reminder is due</th><td data-label="Cue"><button type="button" class="mini" data-play="attention" data-weight="normal" aria-label="Play attention, normal">Attention</button></td><td class="empty"></td></tr><tr><th scope="row">Work is stopped by hand</th><td data-label="Cue"><button type="button" class="mini" data-play="close" data-weight="normal" aria-label="Play close, normal">Close</button></td><td class="empty"></td></tr><tr><th scope="row">A new agent, person or connection</th><td data-label="Cue"><button type="button" class="mini" data-play="join" data-weight="normal" aria-label="Play join, normal">Join</button></td><td data-label="How"><code>who</code></td></tr><tr><th scope="row">Several things were running, and all went well</th><td data-label="Cue"><button type="button" class="mini" data-play="all-done" data-weight="normal" aria-label="Play all-done, normal">AllDone</button></td><td class="empty"></td></tr><tr><th scope="row">Each word of a reply, each line of a log, each command an agent runs</th><td data-label="Cue"><span class="none">nothing</span></td><td class="empty"></td></tr></tbody></table></div>
 <p>What happens in bursts wears any sound out. Play one cue when the run ends.</p>
@@ -655,23 +655,63 @@ let song = 0;
 const cicada = document.querySelector('.cicada');
 
 // Held down, the cicada sings: a piece made of the cues themselves, sixteen steps to a bar. The page plays along.
-const STEP = 60000 / 112 / 4;
+// What is chosen under "Hear them" decides which piece, how much of it, and which way round.
 const stage = document.querySelector('.stage'), swarm = document.querySelector('.swarm');
 const cards = new Map([...document.querySelectorAll('[data-cue]')].map(c => [c.dataset.cue, c]));
-const MELODY = ['fabre', '', 'treat', 'bates', '', 'wallace', 'fabre', ''];
+const NAMES = ['fabre', 'treat', 'bates', 'wallace', 'merian', 'ross'];
 
-/** What is played on a step, `bar` bars in. Something joins every bar until the seventh. */
+/** Each set has its own piece. `on` adds a cue; `w` is 0 for subtle, 1, or 2 for strong. Something joins every bar. */
+const PIECES = {
+  // A heart, and what drips to it.
+  blood: { bpm: 112, play(bar, step, w, on) {
+    if (w === 0) {
+      if (step === 0) on('tap', 0.9, { beat: 2 });
+      if (step === 3) on('close', 0.6, { beat: 1 });
+    } else {
+      if (step % 8 === 0 || (w === 2 && step % 4 === 0) || (bar > 4 && step === 10)) on('tap', 0.95, { weight: 'strong', beat: 2 });
+      if (step % 8 === 4) on('close', 0.7, { weight: 'strong', beat: 1 });
+    }
+    if (w && bar > 0 && step % 4 === 2) on('type', 0.7);
+    if (w && bar > 2 && step % 2 === 1) on('type', 0.35, { key: step % 4 === 1 ? 'space' : 'letter' });
+    if (bar > 1 && step % 2 === 0 && [0, 2, 3, 5, 6][(step / 2 + bar * 3) % 8 % 5] % (3 - w) === 0) on('ready', 0.55, { weight: 'subtle', who: NAMES[(step / 2 + bar) % 6] });
+    if (w && bar > 3 && [3, 6, 11, 14].includes(step)) on('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
+    if (bar > 2 && bar % 2 === 1 && step === 12) on('navigate', 0.7);
+    if (bar > 3 && bar % 4 === 0 && step === 0) on('success', 0.6);
+    if (w === 2 && bar > 3 && bar % 2 === 1 && step === 14) on('error', 0.6);
+    if (bar > 5 && bar % 2 === 0 && step === 0) on('attention', 0.5);
+  } },
+  // A music box that winds itself up.
+  chimes: { bpm: 88, play(bar, step, w, on) {
+    if (step === 0) on('loading', 0.8, { beat: 2 });
+    if (step % 8 === 4) on('tap', 0.7, { beat: 1 });
+    const every = [4, 2, 1][w];
+    if (step % every === 0 && (bar + step) % 5 !== 4) on('ready', step % 4 ? 0.4 : 0.65, { weight: 'subtle', who: NAMES[(step / every * 2 + bar * 3) % 6] });
+    if (bar > 1 && step === 8) on('toggle', 0.5, { way: bar % 2 ? 'back' : 'forward' });
+    if (bar > 1 && bar % 2 === 0 && step === 0) on('success', 0.75);
+    if (w && bar > 2 && step % 4 === 2) on('select', 0.45, { way: step > 8 ? 'back' : 'forward' });
+    if (bar > 3 && bar % 4 === 3 && step === 0) on('join', 0.7);
+    if (w === 2 && bar > 3 && step % 8 === 0) on('close', 0.6, { weight: 'strong', beat: 1 });
+    if (bar > 4 && bar % 4 === 1 && step === 0) on('all-done', 0.6);
+  } },
+  // A swarm on a warm evening: a hum underneath, calls and answers over it, and fly-pasts.
+  midge: { bpm: 132, play(bar, step, w, on) {
+    if (step % 8 === 0) on('loading', 0.75, { beat: 2 });
+    if (step === 4 || (w && step === 12)) on('close', 0.55, { beat: 1 });
+    if (bar > 0 && [0, 6, 10].slice(0, w + 1).includes(step)) on('ready', 0.6, { who: NAMES[(bar * 2 + step / 2) % 6] });
+    if (w && bar > 1 && step % 4 === 3) on('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
+    if (w === 2 && bar > 1 && step % 2 === 1) on('type', 0.5, { key: step % 4 === 1 ? 'enter' : 'letter' });
+    if (bar > 1 && step === 14) on('navigate', 0.8, { way: bar % 2 ? 'back' : 'forward' });
+    if (bar > 2 && bar % 2 === 1 && step === 8) on('success', 0.7);
+    if (bar > 3 && bar % 4 === 2 && step === 0) on('warning', 0.5);
+    if (bar > 3 && bar % 4 === 0 && step === 0) on('all-done', 0.8);
+  } },
+};
+
+/** What is played on a step, some bars in. */
 function score(bar, step) {
-  const out = [], add = (cue, volume, how) => out.push([cue, { volume, ...how }]);
-  if (step === 0 || step === 8 || (bar > 4 && step === 10)) add('tap', 0.95, { weight: 'strong' });
-  if (step === 4 || step === 12) add('close', 0.7, { weight: 'strong' });
-  if (bar > 0 && step % 4 === 2) add('type', 0.7, { key: 'letter' });
-  if (bar > 2 && step % 2 === 1) add('type', 0.35, { key: step % 4 === 1 ? 'space' : 'letter' });
-  if (bar > 1 && step % 2 === 0) { const who = MELODY[(step / 2 + (bar % 2) * 3) % 8]; if (who) add('ready', 0.55, { weight: 'subtle', who }); }
-  if (bar > 3 && (step === 3 || step === 6 || step === 11 || step === 14)) add('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
-  if (bar > 2 && bar % 2 === 1 && step === 12) add('navigate', 0.7);
-  if (bar > 3 && bar % 4 === 0 && step === 0) add('success', 0.6, { weight: 'strong' });
-  if (bar > 5 && bar % 2 === 0 && step === 0) add('attention', 0.5);
+  const { set, weight, back } = held, out = [];
+  const on = (cue, volume, how = {}) => out.push([cue, { set, weight: ['subtle', 'normal', 'strong'][weight], ...how, volume, way: back ? (how.way === 'back' ? 'forward' : 'back') : how.way }]);
+  PIECES[set].play(bar, back ? 15 - step : step, weight, on);
   return out;
 }
 
@@ -706,8 +746,10 @@ function lift() {
 
 function begin() {
   if (held) return;
-  const now = performance.now();
-  held = { start: now + 140, step: 0, hits: [], rings: [], rain: [], words: [], blocks: [], last: now, over: 0, scroll: scrollY };
+  const now = performance.now(), set = tymbalSet();
+  const weight = ['subtle', 'normal', 'strong'].indexOf(document.querySelector('[name=weight]:checked').value);
+  const back = document.getElementById('back').checked, pace = [0.82, 1, 1.12][weight];
+  held = { set, weight, back, step_ms: 60000 / (PIECES[set].bpm * pace) / 4, wild: [0.45, 1, 1.7][weight], start: now + 140, step: 0, hits: [], rings: [], rain: [], words: [], blocks: [], last: now, over: 0, scroll: scrollY };
   document.documentElement.classList.add('singing');
   const scale = Math.min(devicePixelRatio || 1, 2);
   stage.width = innerWidth * scale; stage.height = innerHeight * scale; stage.scale = scale;
@@ -721,10 +763,10 @@ function begin() {
 /** Hands over what is due in the next fifth of a second, so the beat does not depend on the page keeping up. */
 function ahead() {
   const now = performance.now();
-  for (let at; (at = held.start + held.step * STEP) < now + 200; held.step++) {
+  for (let at; (at = held.start + held.step * held.step_ms) < now + 200; held.step++) {
     for (const [cue, how] of score(Math.floor(held.step / 16), held.step % 16)) {
       tymbal.play(cue, { ...how, after: Math.max(0.001, (at - now) / 1000) });
-      held.hits.push({ at, cue, loud: how.volume });
+      held.hits.push({ at, cue, beat: how.beat });
     }
   }
 }
@@ -735,7 +777,7 @@ function end() {
   held.over = performance.now();
   held.hits = [];
   document.documentElement.classList.remove('singing');
-  tymbal.play('all-done', { volume: 0.8 });
+  tymbal.play('all-done', { volume: 0.8, set: held.set, after: 0.01 });
 }
 
 function finish() {
@@ -748,14 +790,14 @@ function finish() {
 
 function show(now) {
   if (!held) return;
-  const passed = Math.min(50, now - held.last) / 1000, bars = Math.max(0, now - held.start) / STEP / 16;
+  const passed = Math.min(50, now - held.last) / 1000, bars = Math.max(0, now - held.start) / held.step_ms / 16;
   held.last = now;
   const heat = held.over ? 0 : Math.min(1, bars / 6), still = calm.matches;
-  beating = still ? 0 : held.over ? Math.max(0, beating - passed * 2) : 0.25 + heat * 0.75;
+  beating = still ? 0 : held.over ? Math.max(0, beating - passed * 2) : (0.25 + heat * 0.75) * Math.min(1.3, held.wild);
   while (held.hits.length && held.hits[0].at <= now) {
-    const { cue, loud } = held.hits.shift(), card = cards.get(cue);
+    const { cue, beat } = held.hits.shift(), card = cards.get(cue);
     card.classList.add('lit'); setTimeout(() => card.classList.remove('lit'), 70);
-    if (!still && (cue === 'tap' || cue === 'close')) held.rings.push({ born: now, loud, close: cue === 'close' });
+    if (!still && beat) held.rings.push({ born: now, close: beat === 1 });
   }
   if (!still) draw(now, passed, heat);
   if (!still && !held.over && !held.lifted && bars > 2.5) lift();
@@ -773,23 +815,28 @@ function draw(now, passed, heat) {
   // One ring a beat, dotted like the insect.
   held.rings = held.rings.filter(r => now - r.born < 2600);
   for (const r of held.rings) {
-    const t = (now - r.born) / 2600, size = 60 + (1 - (1 - t) ** 1.7) * reach * 0.95;
-    g.strokeStyle = `rgb(240 58 84 / ${(1 - t) ** 1.6 * (r.close ? 0.45 : 0.85)})`;
+    const t = (now - r.born) / 2600, spread = held.back ? (1 - t) ** 1.7 : 1 - (1 - t) ** 1.7, size = 60 + spread * reach * 0.95;
+    // Backwards they come from everywhere and close on the insect.
+    const seen = held.back ? Math.min(1, t * 2.5) * (1 - t) ** 0.4 * 0.8 : (1 - t) ** 1.6;
+    g.strokeStyle = `rgb(240 58 84 / ${seen * (r.close ? 0.45 : 0.85)})`;
     g.lineWidth = r.close ? 1.2 : 2; g.setLineDash(r.close ? [1.5, 9] : [2, 5]);
-    for (let n = 0; n < (r.close ? 1 : 3); n++) { g.beginPath(); g.ellipse(x, y, size - n * 9, (size - n * 9) * 0.92, n * 0.02, 0, 7); g.stroke(); }
+    for (let n = 0; n < (r.close ? 1 : 3); n++) { g.beginPath(); g.ellipse(x, y, Math.max(1, size - n * 9), Math.max(1, size - n * 9) * 0.92, n * 0.02, 0, 7); g.stroke(); }
   }
   g.setLineDash([]);
   // Then it rains.
-  const wanted = heat > 0.22 && !held.over ? (heat - 0.22) * 260 : 0;
+  const wanted = heat > 0.22 && !held.over ? (heat - 0.22) * 260 * held.wild : 0;
   while (held.rain.length < wanted) held.rain.push({ x: Math.random() * innerWidth * 1.2, y: -Math.random() * innerHeight, v: 420 + Math.random() * 620, l: 8 + Math.random() * 26 });
   const lean = -0.22 * heat;
   g.lineCap = 'round';
   for (const d of held.rain) {
+    // The way it falls. Backwards, it goes home.
+    const way = held.back ? -1 : 1;
     d.y += d.v * passed; d.x += d.v * lean * passed;
     if (d.y > innerHeight + 30) { if (held.rain.length <= wanted) { d.y = -30; d.x = Math.random() * innerWidth * 1.2; } else d.gone = true; }
     g.strokeStyle = `rgb(218 34 60 / ${0.25 + d.v / 2200})`; g.lineWidth = d.v / 620;
-    g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.l * lean, d.y - d.l); g.stroke();
-    g.fillStyle = '#ffd6cc'; g.fillRect(d.x - 0.7, d.y - 1, 1.6, 2.6);
+    const y0 = way > 0 ? d.y : innerHeight - d.y;
+    g.beginPath(); g.moveTo(d.x, y0); g.lineTo(d.x - d.l * lean, y0 - d.l * way); g.stroke();
+    g.fillStyle = '#ffd6cc'; g.fillRect(d.x - 0.7, y0 - 1, 1.6, 2.6);
   }
   held.rain = held.rain.filter(d => !d.gone);
   cicada.style.transform = `scale(${1 + level * 0.035 * (0.4 + heat)})`;
@@ -804,7 +851,7 @@ function fly(now, passed, heat) {
     if (!held.over) w.out = Math.min(1, Math.max(0, (now - held.lifted - w.wait) / 2400));
     else w.out = w.back * (1 - home) ** 3;
     const p = w.out * w.out * (3 - 2 * w.out);
-    w.turn += passed * w.speed * (0.9 + heat * 1.1 + level * 1.5);
+    w.turn += passed * w.speed * (0.9 + heat * 1.1 + level * 1.5) * (held.back ? -1 : 1) * (0.55 + held.wild * 0.45);
     const size = near * w.wide * (1 + level * 0.25);
     const ox = mx + Math.cos(w.turn) * size * 1.25 - w.w / 2, oy = my + Math.sin(w.turn) * size * 0.8 + Math.sin(w.turn * 2.7) * 18 - w.h / 2;
     // On edge just before it goes.

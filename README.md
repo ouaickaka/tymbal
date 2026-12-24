@@ -71,7 +71,7 @@ play('attention', { who: 'fabre', weight: 'strong' });
 | `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; tymbal saves none |
 | `setSounds('chimes')` | Changes the set: `'blood'`, `'chimes'` or `'midge'` |
 
-`data-tymbal-weight`, `data-tymbal-who`, `data-tymbal-set` and `data-tymbal-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent. Browsers allow no sound until someone has clicked or typed.
+`data-tymbal-weight`, `data-tymbal-who`, `data-tymbal-set` and `data-tymbal-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent, and so does a form the browser refuses to send. Browsers allow no sound until someone has clicked or typed.
 
 ## Which cue?
 
