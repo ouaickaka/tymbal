@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>tymbal: sounds for terminal apps</title>
+<meta name="description" content="Fifteen interface sounds for terminal apps, written in Blood. Hear them, and see which fits which moment.">
+<style>
+@font-face { font-family: "Blood Mono"; src: url("fonts/BloodMono.woff2") format("woff2"); font-display: swap; }
+:root {
+  color-scheme: dark;
+  --ground: #090909;
+  --panel: #131211;
+  --panel-up: #1c1a18;
+  --ink: #f2f2f2;
+  --soft: #9a9a9a;
+  --line: #2b2a29;
+  --blood: #da223c;
+  --blood-text: #f0435b;
+  font: 95.5%/1.65 "Blood Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  accent-color: var(--blood);
+  scroll-padding-block-start: 2rem;
+  scrollbar-color: #6b6866 var(--ground);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-feature-settings: "calt" 0; font-kerning: none; background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+::selection { background: var(--blood); color: #0a0a0a; }
+a { color: var(--blood-text); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; border-radius: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+code, pre { font: inherit; }
+p { margin: 0 0 1rem; }
+.defs { position: absolute; inline-size: 0; block-size: 0; }
+.shell { max-inline-size: 80rem; margin-inline: auto; padding: 1.25rem max(3rem, env(safe-area-inset-right)) 7rem max(3rem, env(safe-area-inset-left)); }
+
+nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.5rem; }
+nav a { color: var(--soft); display: block; padding-block: 0.25rem; }
+nav a:hover { color: var(--ink); }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); column-gap: 1rem; align-items: center; padding-block: 1.5rem 5rem; }
+.cicada { inline-size: 100%; aspect-ratio: 720 / 512; display: block; }
+.cicada canvas { inline-size: 100%; block-size: 100%; display: block; }
+.words { position: relative; }
+h1 { margin: 0 0 2rem; line-height: 0; }
+.mark { block-size: 3.25rem; inline-size: auto; max-inline-size: 100%; fill: var(--blood); overflow: visible; }
+.lead { max-inline-size: 60ch; }
+.lead strong, .weight :checked + span { position: relative; isolation: isolate; color: #0a0a0a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding-inline: 0.4em; white-space: nowrap; }
+.lead strong::before { content: ""; position: absolute; inset: 0.02em 0; background: var(--blood); filter: url(#torn); z-index: -1; }
+.why { color: var(--soft); max-inline-size: 62ch; }
+.out { display: flex; gap: 1.5rem; margin: 0; }
+
+section { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3.75rem; padding-block-end: 7rem; }
+.side { color: var(--soft); }
+.side code { color: var(--ink); }
+.side p { max-inline-size: 60ch; }
+.main { min-inline-size: 0; }
+.main > p, .main > ul:not([class]) { max-inline-size: 66ch; }
+.main > :last-child { margin-block-end: 0; }
+h2 { font-size: 1.25rem; line-height: 1.25; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 1rem; color: var(--ink); }
+h3 { font-size: 1rem; font-weight: 400; color: var(--soft); margin: 2.5rem 0 1rem; }
+.main > ul:not([class]) { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; color: var(--soft); }
+.main > ul:not([class]) strong { color: var(--ink); font-weight: 400; }
+.main > ul:not([class]) li { padding-inline-start: 1.5rem; position: relative; }
+.main > ul:not([class]) li::before { content: ""; position: absolute; inset: 0.5em auto auto 0; border: 0.3em solid transparent; border-inline-start: 0.42em solid var(--blood); }
+
+.bends { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; align-items: center; margin-block-end: 1.75rem; }
+.weight { border: 0; margin: 0; padding: 0; display: flex; gap: 1.25rem; }
+.weight label { position: relative; cursor: pointer; }
+.weight input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.weight span { display: block; padding-block: 0.25rem 0.375rem; color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; border-block-end: 1px solid #4a4847; }
+.weight :checked + span { color: var(--ink); font-weight: 400; padding-inline: 0; border-color: transparent; }
+.weight :checked + span::after { content: ""; position: absolute; inset: auto 0 -1px; block-size: 3px; background: var(--blood); filter: url(#torn); }
+.weight label:hover span { color: var(--ink); }
+.weight :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.back { display: flex; gap: 0.625rem; align-items: center; color: var(--soft); cursor: pointer; min-block-size: 1.75rem; }
+.back input { inline-size: 1rem; block-size: 1rem; margin: 0; flex: none; }
+
+.cues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.5rem; }
+.cue { inline-size: 100%; block-size: 100%; display: grid; justify-items: start; align-content: start; text-align: start; padding: 1rem 1.125rem; background: var(--panel); }
+.cue svg { inline-size: 100%; block-size: 3rem; margin-block-end: 0.875rem; overflow: visible; }
+.cue .rest { fill: #4d4a48; }
+.cue .lit { fill: var(--blood); clip-path: inset(-10% 100% -10% 0); }
+.cue .job { color: var(--soft); line-height: 1.45; font-size: 0.9375rem; }
+.cue:active { background: #242120; }
+@media (hover: hover) { .cue:hover { background: var(--panel-up); } .cue:hover .rest { fill: #8d8885; } }
+.quiet { color: var(--blood-text); margin: 1rem 0 0; }
+.quiet:empty { display: none; }
+
+.mini { color: var(--blood-text); min-block-size: 1.75rem; margin-inline-end: 0.75rem; }
+.mini::before { content: ""; display: inline-block; border: 0.3em solid transparent; border-inline-start: 0.42em solid currentColor; border-inline-end: 0; margin-inline-end: 0.5em; }
+.mini:active { color: var(--ink); }
+@media (hover: hover) { .mini:hover { color: var(--ink); } .mini:hover::before { border-inline-start-color: var(--blood); } }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; }
+.none { color: var(--soft); }
+
+.table { container-type: inline-size; margin-block: 0 2rem; }
+table { inline-size: 100%; border-collapse: collapse; line-height: 1.5; }
+th, td { text-align: start; vertical-align: baseline; padding: 0.4375rem 1.5rem 0.4375rem 0; font-weight: 400; }
+thead th { color: var(--soft); padding-block-end: 0.75rem; text-transform: lowercase; }
+tbody th { inline-size: 44%; }
+td { color: var(--soft); }
+@media (hover: hover) { tbody tr:hover { background: var(--panel); } }
+@container (width < 38rem) {
+  table, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tr { padding-block: 0.75rem; border-block-end: 1px solid var(--line); }
+  th, td { padding: 0; }
+  tbody th { inline-size: auto; }
+  td { margin-block-start: 0.25rem; }
+  .empty { display: none; }
+}
+
+.code { display: grid; grid-template-columns: minmax(0, 1fr) auto; background: var(--panel); margin-block: 0 1.5rem; }
+pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; color: #ddd; }
+pre code { font-feature-settings: "calt" 1; font-palette: dark; font-variation-settings: "DRIP" 70, "FALL" 30; line-height: 1.75; }
+pre .sh { font-feature-settings: "calt" 0; }
+pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
+.copy { display: grid; justify-items: end; align-content: start; padding: 1rem 1.25rem; }
+.copy > * { grid-area: 1 / 1; }
+.copy-button { color: var(--soft); min-block-size: 1.75rem; }
+.copy-button:hover { color: var(--ink); }
+.tip { color: var(--blood-text); background: var(--panel); pointer-events: none; }
+
+@media (width < 60rem) {
+  .shell { padding-inline: max(1rem, env(safe-area-inset-left)); }
+  nav ul { justify-content: flex-start; column-gap: 1.125rem; }
+  header { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; padding-block: 1.5rem 4rem; }
+  .cicada { max-inline-size: 28rem; margin-inline: auto; }
+  section { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; padding-block-end: 5rem; }
+  .cues { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+  .cue { padding: 0.875rem; }
+  .code { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding: 0 1.25rem 0.75rem; justify-items: start; }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><filter id="torn" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.14" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="shell">
+  <nav aria-label="On this page"><ul><!--NAV--></ul></nav>
+  <header>
+    <div class="words">
+    <h1><svg class="mark" viewBox="0 0 292 60" role="img" aria-label="tymbal"><g filter="url(#torn)">
+      <!-- The ribs of a tymbal. -->
+      <path d="M0 22h5v16h-5zM8 13h5v34h-5zM16 5h5v50h-5zM24 0h5v60h-5zM32 5h5v50h-5zM40 13h5v34h-5zM48 22h5v16h-5z"/>
+      <path d="M64 0h34v13h-10v47h-14v-47h-10zM101 0h14l6 21 6-21h14l-13 36v24h-14v-24zM145 60v-60h14l9 26 9-26h14v60h-13v-31l-7 20h-6l-7-20v31z"/>
+      <path fill-rule="evenodd" d="M196 0h23l7 7v18l-5 5 5 5v18l-7 7h-23zM209 12v12h5v-12zM209 36v12h5v-12zM231 60l9-60h13l9 60h-13l-1.3-10h-4.4l-1.3 10zM244.5 39h4l-2-17z"/>
+      <path d="M265 0h13v47h14v13h-27z"/></g></svg></h1>
+    <p class="lead">interface sounds for terminal apps, written in Blood.<br>
+      <strong>fifteen cues</strong>, one for each thing an app does. <strong>no recordings</strong>: each is made when it is needed. bring <strong>your own set</strong> if you like.</p>
+    <p class="why">a tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.</p>
+    <p class="out"><a href="https://github.com/ouaickaka/tymbal">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a></p>
+    </div>
+    <button type="button" class="cicada" aria-label="A cicada. Press it to hear one of the cues"><canvas aria-hidden="true"></canvas></button>
+  </header>
+  <main>
+    <section id="hear-them">
+      <div class="side"><h2>Hear them</h2><p>press one. each drawing is how loud the cue is over time.</p></div>
+      <div class="main">
+        <div class="bends">
+          <fieldset class="weight" aria-label="How much it matters">
+            <label><input type="radio" name="weight" value="subtle"><span>Subtle</span></label>
+            <label><input type="radio" name="weight" value="normal" checked><span>Normal</span></label>
+            <label><input type="radio" name="weight" value="strong"><span>Strong</span></label>
+          </fieldset>
+          <label class="back"><input type="checkbox" id="back">back, for select, toggle and navigate</label>
+        </div>
+        <ul class="cues"><!--CUES--></ul>
+        <p class="quiet" role="status" id="trouble"></p>
+      </div>
+    </section>
+    <!--BODY-->
+  </main>
+</div>
+<script type="application/json" id="sounds"><!--SOUNDS--></script>
+<script>
+const packed = JSON.parse(document.getElementById('sounds').textContent);
+const ready = new Map();
+let audio, ear;
+
+function sound(name) {
+  if (!ready.has(name)) {
+    const bytes = Uint8Array.from(atob(packed[name]), c => c.charCodeAt(0));
+    ready.set(name, audio.decodeAudioData(bytes.buffer));
+  }
+  return ready.get(name);
+}
+
+async function play(name) {
+  const trouble = document.getElementById('trouble');
+  try {
+    if (!audio) {
+      audio = new AudioContext({ latencyHint: 'interactive' });
+      ear = audio.createAnalyser();
+      ear.fftSize = 1024;
+      ear.connect(audio.destination);
+    }
+    if (audio.state !== 'running') await audio.resume();
+    const source = audio.createBufferSource();
+    source.buffer = await sound(name);
+    // Typing differs a little every time, as it does in an app.
+    if (name.startsWith('type')) source.playbackRate.value = 0.97 + Math.random() * 0.06;
+    source.connect(ear);
+    source.start();
+    wake();
+    trouble.textContent = '';
+  } catch {
+    trouble.textContent = 'This browser could not play the sound.';
+  }
+}
+
+function light(button) {
+  const lit = button.querySelector('.lit');
+  const style = getComputedStyle(button);
+  const part = Number(style.getPropertyValue('--part')) * 100;
+  const long = parseFloat(style.getPropertyValue('--long')) * 1000;
+  lit.getAnimations().forEach(a => a.cancel());
+  const full = `inset(-10% ${100 - part}% -10% 0)`;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) lit.animate([{ clipPath: full }, { clipPath: full }], long + 200);
+  else lit.animate([{ clipPath: 'inset(-10% 100% -10% 0)', opacity: 1 }, { clipPath: full, opacity: 1, offset: 0.8 }, { clipPath: full, opacity: 0 }], long / 0.8);
+}
+
+const bends = new Set(['select', 'toggle', 'navigate']);
+document.addEventListener('click', event => {
+  const card = event.target.closest('[data-cue]');
+  if (card) {
+    const cue = card.dataset.cue;
+    const weight = document.querySelector('[name=weight]:checked').value;
+    play(`${cue}-${weight}${document.getElementById('back').checked && bends.has(cue) ? '-back' : ''}`);
+    light(card);
+  }
+  const mini = event.target.closest('[data-play]');
+  if (mini) play(mini.dataset.play);
+});
+
+const timers = new WeakMap();
+let last = '';
+async function copy(button, target) {
+  const tip = button.nextElementSibling;
+  let message;
+  try { await navigator.clipboard.writeText(target.innerText.trim()); message = 'Copied'; } catch { message = 'Copy failed'; }
+  if (message === last) message += '\u00A0';
+  last = message;
+  clearTimeout(timers.get(button));
+  tip.textContent = message;
+  timers.set(button, setTimeout(() => { tip.textContent = ''; }, 2000));
+}
+if ('CommandEvent' in window) document.addEventListener('command', e => { if (e.command === '--copy') copy(e.source, e.target); }, true);
+else document.addEventListener('click', e => {
+  const b = e.target.closest('[command="--copy"]');
+  if (b) copy(b, document.getElementById(b.getAttribute('commandfor')));
+});
+
+// The cicada. It is drawn once in grey, read back as a grid of characters, and lit by whatever is playing.
+const canvas = document.querySelector('.cicada canvas');
+const WIDE = 720, TALL = 512, COLS = 144, ROWS = 64, MID = 212;
+const MARKS = " .:-=+*oa#%@";
+let cells = [], atlas, tile;
+
+function drawn() {
+  const c = new OffscreenCanvas(WIDE, TALL), g = c.getContext('2d', { willReadFrequently: true });
+  g.translate(WIDE / 2, MID); g.lineCap = 'round'; g.lineJoin = 'round';
+  const grey = v => `rgb(${v} ${v} ${v})`;
+  const both = f => { for (const side of [1, -1]) { g.save(); g.scale(side, 1); f(); g.restore(); } };
+  const wing = (at, turn, path, veins, base) => both(() => {
+    g.translate(...at); g.rotate(turn);
+    const p = new Path2D(path); g.save(); g.clip(p);
+    const w = g.createLinearGradient(0, 0, 330, 20);
+    w.addColorStop(0, grey(base + 50)); w.addColorStop(0.4, grey(base)); w.addColorStop(1, grey(base + 26));
+    g.fillStyle = w; g.fill(p);
+    g.strokeStyle = grey(168); g.lineWidth = 4;
+    for (const v of veins) g.stroke(new Path2D(v));
+    g.restore(); g.strokeStyle = grey(236); g.lineWidth = 6.5; g.stroke(p);
+  });
+  wing([50, -14], 0.72, 'M0-14C60-34 150-34 196 4C210 34 176 62 128 62C76 62 22 40 0 12Z',
+    ['M0-8C70-16 140-10 200 12', 'M0 0C60 8 120 26 160 60', 'M0 6C40 20 74 40 96 62', 'M92-26L104 4L92 26', 'M146-24L150 6L132 36'], 30);
+  wing([56, -62], 0.46, 'M0-16C70-46 206-58 300-22C338-4 340 26 306 40C226 62 84 50 0 18Z',
+    ['M0-10C90-34 210-38 322-2', 'M0-4C90-16 200-12 332 14', 'M0 4C80 6 190 12 304 38', 'M0 10C70 22 150 34 214 50', 'M76-40L88-20L80 6L92 32', 'M150-50L160-24L148 4L160 26L150 46', 'M214-52L220-24L212 2L226 26L216 48', 'M270-40L272-12L266 12L278 36'], 34);
+  const round = (x, y, rx, ry, lo, hi) => {
+    g.save(); g.translate(x, y); g.scale(rx, ry);
+    const r = g.createRadialGradient(-0.25, -0.4, 0.02, 0, 0, 1);
+    r.addColorStop(0, grey(hi)); r.addColorStop(0.6, grey((hi + lo) / 2)); r.addColorStop(0.9, grey(lo)); r.addColorStop(1, grey(lo + 60));
+    g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
+  };
+  // The abdomen, ring by ring.
+  for (let k = 8; k >= 0; k--) {
+    const y = 40 + k * 25, w = 72 * Math.sqrt(Math.max(0.04, 1 - (k / 8.8) ** 2.4));
+    round(0, y, w, 24, 66, 214 - k * 6);
+    g.strokeStyle = grey(10); g.lineWidth = 5; g.beginPath(); g.ellipse(0, y - 8, w, 21, 0, 0.1, Math.PI - 0.1); g.stroke();
+  }
+  round(0, -42, 74, 58, 70, 226); round(0, -98, 84, 34, 74, 240); round(0, -136, 74, 26, 74, 226);
+  // The pattern on its back.
+  g.strokeStyle = grey(8); g.lineWidth = 8;
+  both(() => { for (const v of ['M10-72C12-46 28-34 24-8', 'M44-68C50-50 54-36 48-20', 'M16-116C32-104 48-100 64-104', 'M16-88C34-80 52-80 70-88', 'M0-118L0-82']) g.stroke(new Path2D(v)); });
+  both(() => round(76, -142, 21, 20, 170, 255));
+  for (const [x, y] of [[0, -146], [-10, -136], [10, -136]]) round(x, y, 5, 5, 230, 255);
+  g.strokeStyle = grey(180); g.lineWidth = 4; both(() => g.stroke(new Path2D('M26-158C30-176 38-188 50-198')));
+  return g.getImageData(0, 0, WIDE, TALL).data;
+}
+
+function measure() {
+  const pixels = drawn(), dx = WIDE / COLS, dy = TALL / ROWS;
+  cells = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    let sum = 0, n = 0;
+    for (let y = Math.floor(r * dy); y < (r + 1) * dy; y += 2) for (let x = Math.floor(c * dx); x < (c + 1) * dx; x++) { sum += pixels[(y * WIDE + x) * 4]; n++; }
+    const light = (sum / n / 255) ** 0.8;
+    const x = (c + 0.5) * dx - WIDE / 2, y = (r + 0.5) * dy - MID;
+    // The tymbals: a ribbed drum on each side, where the abdomen begins.
+    const u = (Math.abs(x) - 60) / 30, v = (y - 30) / 36, drum = u * u + v * v < 1;
+    const rib = drum ? 0.5 + 0.5 * Math.cos((Math.abs(x) - 60 + (y - 30) ** 2 * 0.008) * 0.6) : 0;
+    if (light > 0.06 || drum) cells.push({ c, r, light: drum ? 0.2 + 0.62 * rib : light, rib, drum, far: Math.hypot(x, y - 30), wing: Math.abs(x) > 88 });
+  }
+}
+
+const LEVELS = 24;
+function size() {
+  const scale = Math.min(devicePixelRatio || 1, 2), box = canvas.getBoundingClientRect();
+  if (box.width < 1 || box.height < 1) return false;
+  canvas.width = Math.round(box.width * scale); canvas.height = Math.round(box.height * scale);
+  tile = { w: canvas.width / COLS, h: canvas.height / ROWS };
+  const w = Math.ceil(tile.w * 1.6), h = Math.ceil(tile.h * 1.3);
+  atlas = new OffscreenCanvas(w * MARKS.length, h * LEVELS); atlas.w = w; atlas.h = h;
+  const g = atlas.getContext('2d');
+  g.font = `700 ${tile.h * 1.02}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let l = 0; l < LEVELS; l++) {
+    const t = l / (LEVELS - 1);
+    // Dried blood, fresh blood, and the light on it.
+    const [a, b, k] = t < 0.55 ? [[74, 8, 20], [218, 34, 60], t / 0.55] : [[218, 34, 60], [255, 214, 204], (t - 0.55) / 0.45];
+    g.fillStyle = `rgb(${a.map((v, i) => v + (b[i] - v) * k)})`;
+    [...MARKS].forEach((m, i) => g.fillText(m, (i + 0.5) * w, (l + 0.5) * h));
+  }
+  return true;
+}
+
+const past = new Float32Array(48);
+let level = 0, running = false, quietSince = 0;
+function paint() {
+  if (!atlas) return;
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  for (const k of cells) {
+    // What is heard starts at the drums and runs out through the body and wings.
+    const heard = past[Math.min(47, Math.floor(k.far / 12))];
+    const light = Math.min(1, k.light * (0.86 + heard * (k.wing ? 1.5 : 0.7)) + (k.drum ? level * (0.35 + 0.65 * k.rib) : 0));
+    const mark = Math.min(MARKS.length - 1, Math.round(light ** 0.75 * (MARKS.length - 1)));
+    const tone = Math.min(LEVELS - 1, Math.round(light * (LEVELS - 1)));
+    g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2, (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
+  }
+}
+
+const wave = new Float32Array(1024), calm = matchMedia('(prefers-reduced-motion: reduce)');
+function frame(now) {
+  ear.getFloatTimeDomainData(wave);
+  let sum = 0; for (const v of wave) sum += v * v;
+  const loud = Math.min(1, Math.sqrt(sum / wave.length) * 9);
+  level = Math.max(loud, level * 0.86);
+  if (calm.matches) past.fill(0); else { past.copyWithin(1, 0); past[0] = level; }
+  paint();
+  if (loud > 0.002 || level > 0.004 || past.some(v => v > 0.004)) quietSince = now;
+  if (now - quietSince < 400) requestAnimationFrame(frame); else { running = false; level = 0; past.fill(0); paint(); }
+}
+function wake() { if (running) return; running = true; quietSince = performance.now(); requestAnimationFrame(frame); }
+
+measure();
+new ResizeObserver(() => { if (size()) paint(); }).observe(canvas);
+const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
+let song = 0;
+document.querySelector('.cicada').addEventListener('click', () => play(`${songs[song++ % songs.length]}-midge`));
+</script>
+</body>
+</html>

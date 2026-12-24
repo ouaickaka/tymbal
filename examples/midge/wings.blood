@@ -1,0 +1,142 @@
+/// Every cue as something a midge does. The pitches, overtones, take-off and wander are measured from recordings
+/// of frog-biting midges, which live on blood; what each behaviour means is theirs too:
+///
+/// - two that get on shift their wingbeats until an overtone of his meets an overtone of hers
+/// - two rival males move theirs apart
+namespace midge_sounds
+
+/// Measured in dB: 0, -12, -17, -25, -30 and -34.
+const HIS: tymbal.Body = tymbal.Body.Stack { levels: [1.0, 0.25, 0.14, 0.056, 0.032, 0.02] }
+/// Measured in dB: 0, -10, -11, -20, -27 and -28. The strong third is what makes her sound reedier.
+const HERS: tymbal.Body = tymbal.Body.Stack { levels: [1.0, 0.32, 0.28, 0.10, 0.045, 0.04] }
+/// A midge never holds a note: its pitch moves about half a percent every 20 ms.
+const WANDER: f64 = 0.009
+
+/// Every cue, as something a midge does.
+@derive(Copy)
+pub struct Wings {}
+
+impl tymbal.Sounds for Wings {
+    fn name(s: Wings) -> str { "wings" }
+    fn layers(s: Wings, c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> { wings(c, how, drift) }
+}
+
+/// His wingbeat and hers, in Hz, flying alone.
+const HIM: f64 = 865.0
+const HER: f64 = 547.0
+/// Where a pair meets: his third overtone and her fourth are both 2,093 Hz, twice the 1,046 of the fastest
+/// wingbeat ever recorded, also a midge's. It puts them a musical fourth apart.
+const MEET: f64 = 2093.0
+
+/// The first tenth of a second in the air: she starts high and slides down, he starts low and swoops.
+fn take_off(v: tymbal.Voice, hold: f64, fall: f64, at: f64, level: f64) -> tymbal.Layer {
+    let note = v.note
+    if v.low { tymbal.Layer { body: HERS, wander: WANDER, hz: HER * note, from: HER * note * 1.23, over: 0.10, at, rise: 0.006, hold, fall, level } }
+    else { tymbal.Layer { body: HIS, wander: WANDER, hz: HIM * note, from: HIM * note * 0.85, over: 0.08, at, rise: 0.006, hold, fall, level } }
+}
+
+fn pair(at: f64, hold: f64, fall: f64) -> Vec<tymbal.Layer> {
+    [
+        tymbal.Layer { body: HERS, wander: WANDER, hz: MEET / 4.0, from: MEET / 4.0 * 0.90, over: 0.14, at, rise: 0.012, hold, fall },
+        tymbal.Layer { body: HIS, wander: WANDER, hz: MEET / 3.0, from: MEET / 3.0 * 1.12, over: 0.14, at: at + 0.03, rise: 0.02, hold, fall, level: 0.8 },
+    ]
+}
+
+fn wings(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let v = tymbal.voice_of(how.who)
+    let out: Vec<tymbal.Layer> = []
+    match c {
+        // A few beats of a wing. The big keys are bigger midges.
+        .Type => {
+            let size = tymbal.key_size(how.key)
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz: HIM / size * drift, from: HIM * 1.25 / size * drift, over: 0.012, rise: 0.001, hold: 0.003 * size, fall: 0.007 * size })
+            tymbal.also(mut out, !subtle, tymbal.Layer { body: .Air, hz: 3000.0 * drift, q: 1.2, rise: 0.0005, fall: 0.002, level: 0.5 })
+        }
+        .Tap => {
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz: HIM * drift, from: HIM * 1.35 * drift, over: 0.035, rise: 0.0015, hold: 0.012, fall: 0.022 })
+            tymbal.also(mut out, !subtle, tymbal.Layer { body: .Air, hz: 2600.0, q: 1.2, rise: 0.0005, fall: 0.003, level: 0.4 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: HER, from: HER * 1.23, over: 0.05, rise: 0.003, hold: 0.03, fall: 0.03, level: 0.8 })
+        }
+        .Select => {
+            let hz = HIM * drift * (if back { 0.95 } else { 1.05 })
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz, from: hz * (if back { 1.12 } else { 0.9 }), over: 0.014, rise: 0.001, hold: 0.006, fall: 0.012 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: hz * 0.75, rise: 0.002, hold: 0.015, fall: 0.02, level: 0.7 })
+        }
+        // A hop up to another leaf, or back down.
+        .Toggle => {
+            let (low, high) = (HER * 1.1, HER * 1.1 * 4.0 / 3.0)
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: if back { low } else { high }, from: if back { high } else { low }, over: 0.045, rise: 0.002, hold: 0.04, fall: 0.018 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: (if back { low } else { high }) * 1.5, at: 0.045, rise: 0.003, hold: 0.02, fall: 0.03, level: 0.5 })
+        }
+        .Open => {
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 1.25, from: HER * 0.7, over: 0.11, rise: 0.03, hold: 0.06, fall: 0.03 })
+            tymbal.also(mut out, !subtle, tymbal.Layer { body: .Air, hz: 1600.0, from: 700.0, over: 0.10, q: 1.4, rise: 0.05, fall: 0.03, level: 0.35 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: HIM * 1.2, from: HIM * 0.8, over: 0.13, at: 0.03, rise: 0.03, hold: 0.06, fall: 0.05, level: 0.6 })
+        }
+        // Landing: the wings slow and stop short.
+        .Close => {
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 0.6, from: HER * 1.2, over: 0.11, rise: 0.008, hold: 0.08, fall: 0.012 })
+            tymbal.also(mut out, !subtle, tymbal.Layer { body: .Air, hz: 420.0, q: 1.6, at: 0.09, rise: 0.001, fall: 0.008, level: 0.8 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: HIM * 0.45, from: HIM * 0.9, over: 0.12, rise: 0.008, hold: 0.09, fall: 0.03, level: 0.7 })
+        }
+        // Past your ear, one way or the other: higher coming, lower going.
+        .Navigate => {
+            let (near, far) = if back { (0.88f64, 1.14f64) } else { (1.14f64, 0.88f64) }
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz: HIM * far, from: HIM * near, over: 0.17, rise: 0.08, hold: 0.0, fall: 0.035 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: HER * far, from: HER * near, over: 0.20, at: 0.03, rise: 0.08, hold: 0.0, fall: 0.05, level: 0.8 })
+        }
+        .Loading => {
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 0.8, rise: 0.16, hold: 0.10, fall: 0.07 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 1.2, at: 0.05, rise: 0.18, hold: 0.10, fall: 0.08, level: 0.5 })
+        }
+        .Success => {
+            for l in pair(0.0, if subtle { 0.10 } else { 0.18 }, if subtle { 0.04 } else { 0.08 }) { out.push(l) }
+            tymbal.also(mut out, strong, tymbal.Layer { body: HIS, wander: WANDER, hz: MEET / 2.0, from: MEET / 2.0 * 0.85, over: 0.12, at: 0.16, rise: 0.03, hold: 0.12, fall: 0.10, level: 0.45 })
+        }
+        // Someone has arrived, and settles.
+        .Ready => {
+            out.push(take_off(v, 0.14, 0.06, 0.0, 1.0))
+            tymbal.also(mut out, strong, take_off(v, 0.16, 0.10, 0.24, 1.0))
+        }
+        // At your ear, and back again higher.
+        .Attention => {
+            out.push(take_off(v, 0.09, 0.02, 0.0, 0.8))
+            let again = take_off(v, 0.17, 0.08, 0.17, 1.0)
+            again.hz *= 4.0 / 3.0; again.from *= 4.0 / 3.0
+            out.push(again)
+            if strong { let more = again; more.at = 0.44; more.hold = 0.22; out.push(more) }
+        }
+        // Rivals: one note that comes apart into two that do not fit.
+        .Warning => {
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz: 905.0 * 0.75, from: 865.0 * 0.75, over: 0.16, rise: 0.01, hold: 0.22, fall: 0.05 })
+            out.push(tymbal.Layer { body: HIS, wander: WANDER, hz: 838.0 * 0.75, from: 865.0 * 0.75, over: 0.16, rise: 0.01, hold: 0.22, fall: 0.05, level: 0.9 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: HERS, wander: WANDER, hz: 270.0, at: 0.12, rise: 0.03, hold: 0.14, fall: 0.06, level: 0.7 })
+        }
+        // Down, a flutter, and down again.
+        .Error => {
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 0.55, from: HER * 0.95, over: 0.10, rise: 0.004, hold: 0.07, fall: 0.012 })
+            out.push(tymbal.Layer { body: HERS, wander: WANDER, hz: HER * 0.38, from: HER * 0.62, over: 0.12, at: 0.13, rise: 0.004, hold: 0.09, fall: 0.025 })
+            tymbal.also(mut out, !subtle, tymbal.Layer { body: HIS, wander: WANDER, hz: HER * 0.41, from: HER * 0.67, over: 0.12, at: 0.13, rise: 0.004, hold: 0.09, fall: 0.025, level: 0.6 })
+            tymbal.also(mut out, strong, tymbal.Layer { body: .Air, hz: 240.0, q: 1.3, at: 0.24, rise: 0.001, fall: 0.02, level: 1.2 })
+        }
+        // The first beats of new wings, slow enough to count, then up to speed.
+        .Join => {
+            let first = take_off(v, 0.10, 0.08, 0.0, 1.0)
+            first.from = 55.0; first.over = 0.38; first.rise = 0.03; first.hold = 0.46
+            out.push(first)
+        }
+        // They come in on their own notes and end on one another's.
+        .AllDone => {
+            let starts = [(470.0f64, 4.0f64, 0.0f64), (790.0, 3.0, 0.05), (590.0, 4.0, 0.11), (640.0, 3.0, 0.16), (930.0, 2.0, 0.22)]
+            for k in 0..starts.len() {
+                let (from, times, at) = starts[k]
+                let him = times < 4.0
+                out.push(tymbal.Layer { body: if him { HIS } else { HERS }, wander: WANDER, hz: MEET / times, from, over: 0.55 - at, at, rise: 0.10, hold: 0.62 - at, fall: 0.11, level: if times == 2.0 { 0.45 } else { 0.7 } })
+            }
+        }
+    }
+    out
+}

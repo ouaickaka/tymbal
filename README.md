@@ -1,0 +1,168 @@
+# tymbal
+
+[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://ouaickaka.github.io/tymbal/)
+
+**[Hear every sound](https://ouaickaka.github.io/tymbal/)**
+
+Interface sounds for terminal apps, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
+
+A tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.
+
+## Install
+
+```sh
+blood pkg add github:ouaickaka/tymbal@v0.1.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+```
+
+It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network.
+
+## Quick start
+
+```blood
+pub fn main() needs { std.sys.Host } {
+    provide { tymbal.AudioSys } {
+        let sound = tymbal.Speaker.new("/path/to/your/cache", tymbal.Chimes {})
+        sound.play(.Success)
+        // The sound stops if the program ends.
+        std.sys.Clock.sleep(std.time.seconds(1))
+    }
+}
+```
+
+`provide { tymbal.AudioSys }` has to be in your `main`. Blood lets an app hand out access to the system there and nowhere else.
+
+## Which cue?
+
+Pick by the job, not by the sound.
+
+| Moment | Cue | How |
+| --- | --- | --- |
+| A message or command is sent | `Tap` | |
+| A key is typed | `Type` | `key` for space, delete and enter |
+| The choice in a list or menu moves | `Select` | `way: .Back` for up |
+| A completion is accepted | `Select` | |
+| A setting is switched on or off | `Toggle` | `way: .Back` for off |
+| A menu, panel or palette opens or closes | `Open`, `Close` | `.Subtle` |
+| A dialog opens or closes | `Open`, `Close` | |
+| Something is deleted | `Close` | `.Strong` |
+| Another tab, page or chat | `Navigate` | `way: .Back` for the previous one |
+| Undo, redo | `Navigate` | `.Subtle`, `way: .Back` for undo |
+| Copied, saved | `Success` | `.Subtle` |
+| A build, test run or download starts | `Loading` | |
+| It finished | `Success` | |
+| It was deployed, published or paid | `Success` | `.Strong` |
+| It finished with warnings, or is retrying | `Warning` | |
+| It failed, or was refused | `Error` | |
+| What was typed is not valid | `Error` | `.Subtle` |
+| An agent has answered | `Ready` | `.Subtle`, `who` |
+| Long work finished while you were away | `Ready` | `.Strong`, `who` |
+| An agent needs a yes or an answer | `Attention` | `who` |
+| A reminder is due | `Attention` | |
+| Work is stopped by hand | `Close` | |
+| A new agent, person or connection | `Join` | `who` |
+| Everything that was running has finished | `AllDone` | |
+| Each word of a reply, each line of a log, each command an agent runs | nothing | |
+
+What happens in bursts wears any sound out. Play one cue when the run ends.
+
+Start with the few that tell someone who is not looking something they need to know: `Attention`, `Ready`, `Error` and `AllDone`. Leave typing and menus off until they ask, and never play `Type` for a password.
+
+## How it was called for
+
+```blood
+sound.play(.Success, tymbal.How { weight: .Strong })
+sound.play(.Navigate, tymbal.How { way: .Back })
+sound.play(.Attention, tymbal.How { who: "fabre" })
+```
+
+| Field | Values | What it does |
+| --- | --- | --- |
+| `weight` | `.Subtle`, `.Normal`, `.Strong` | How much it matters. Each is its own arrangement, not a volume |
+| `way` | `.Forward`, `.Back` | Bends `Select`, `Toggle` and `Navigate` the other way |
+| `key` | `.Letter`, `.Space`, `.Delete`, `.Enter` | Makes the big keys lower and longer |
+| `who` | any name | Gives `Ready`, `Attention` and `Join` one of ten voices, always the same for the same name |
+
+A field a cue takes no notice of is ignored.
+
+## Speaker
+
+| Call | What it does |
+| --- | --- |
+| `Speaker.new(folder, sounds)` | Makes a speaker. The folder keeps sounds once made; use your app's cache |
+| `play(cue, how)` | Plays a cue and returns at once. If anything goes wrong it is silent; it never fails |
+| `prepare(cues)` | Makes cues ahead of time, so the first of each is as quick as the rest |
+| `set_on(bool)` | Turns sound on or off, from the next cue |
+| `set_volume(0.0 to 1.0)` | On top of the system's own volume |
+
+Your app keeps the settings; tymbal saves none.
+
+## Your own sounds
+
+A set of sounds is anything that says what each cue is made of. The cues, how loud they are and what they mean stay the same.
+
+```blood
+@derive(Copy)
+pub struct Hum {}
+
+impl tymbal.Sounds for Hum {
+    fn name(s: Hum) -> str { "hum" }
+    fn layers(s: Hum, c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+        match c {
+            .Success => [
+                tymbal.Layer { body: .Mallet, hz: 523.0, fall: 0.12 },
+                tymbal.Layer { body: .Mallet, hz: 784.0, fall: 0.14, at: 0.07 },
+            ],
+            _ => [tymbal.Layer { body: .Glass, hz: 880.0 * drift, fall: 0.05 }],
+        }
+    }
+}
+```
+
+| Field of a layer | What it is |
+| --- | --- |
+| `body` | `.Glass`, `.Mallet`, `.Pure`, `.Air`, or `.Stack` with your own overtones |
+| `hz` | The pitch |
+| `from`, `over` | Start at another pitch and take this long to arrive |
+| `at` | When it starts |
+| `rise`, `hold`, `fall` | How it comes, stays and goes |
+| `level` | How loud, next to the other layers |
+| `q` | How narrow a band `.Air` is |
+| `wander` | How unsteady it is, for living things |
+
+Times are in seconds. [`examples/midge`](examples/midge) is a whole set built this way, for an app named after an insect. Its pitches, overtones and take-off were measured from recordings of frog-biting midges published with [de Silva, Nutter and Bernal, 2015](https://doi.org/10.1016/j.anbehav.2015.02.002). It holds none of the recordings themselves.
+
+## What it takes care of
+
+- **One thing to hear, not ten.** The same cue again within 400 ms is left out (40 ms for keys and choices).
+- **Not a machine.** Typing has eight recordings and choices have four, and one is never played twice running. Cues with a meaning are the same every time.
+- **No clicks, no distortion.** Tests check that every cue starts and ends in silence and stays within range.
+- **Quick.** A cue is made in a few milliseconds the first time and only handed over after that.
+
+## Where it works
+
+| System | How it plays |
+| --- | --- |
+| macOS | Through the system's interface sounds. Follows your alert volume |
+| Linux | Through `pw-play`, `paplay` or `aplay`, whichever is there. Not yet tried on a real machine |
+| Windows | Silent for now |
+
+## Try it
+
+```sh
+blood build tymbal_cli.main --release -o tymbal-bin
+./tymbal-bin                      # every cue
+./tymbal-bin attention fabre      # one, in that voice
+./tymbal-bin write sounds         # save them as WAV files
+```
+
+`docs/build.py` makes the docs page from this file and the sounds themselves.
+
+## Thanks
+
+The idea of one cue per interface job, and much of the advice on when to play one, comes from [cuelume](https://github.com/danielwh2/cuelume), which does this for the web. The sounds and code here are our own.
+
+The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono) by Robin Brämer, under the SIL Open Font License.
+
+## License
+
+[MIT](https://github.com/ouaickaka/tymbal/blob/main/LICENSE). Use it for anything.

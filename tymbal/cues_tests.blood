@@ -1,0 +1,117 @@
+namespace tymbal
+
+const WEIGHTS: [Weight; 3] = [.Subtle, .Normal, .Strong]
+const WAYS: [Way; 2] = [.Forward, .Back]
+
+/// A set an app might bring: one hum for everything.
+struct Hum {}
+
+const HUM: Body = Body.Stack { levels: [1.0, 0.3, 0.2, 0.0, 0.0, 0.0] }
+
+impl Sounds for Hum {
+    fn name(s: Hum) -> str { "hum" }
+    fn layers(s: Hum, c: Cue, how: How, drift: f64) -> Vec<Layer> { [Layer { body: HUM, hz: 500.0 * drift, hold: 0.05, fall: 0.03, wander: 0.009 }] }
+}
+
+/// How strongly `hz` is present between two moments, in seconds.
+fn strength(x: [f64], hz: f64, from: f64, to: f64) -> f64 {
+    let a: f64 = 0.0
+    let b: f64 = 0.0
+    for k in samples_in(from)..std.num.min(samples_in(to), x.len()) {
+        let (s, c) = std.f64.sin_cos(2.0 * std.f64.PI * hz * k.to_f64() / RATE.to_f64())
+        a += x[k] * s; b += x[k] * c
+    }
+    std.f64.sqrt(a * a + b * b)
+}
+
+/// The strongest pitch between two moments.
+fn heard(x: [f64], low: f64, high: f64, from: f64, to: f64) -> f64 {
+    let best = low
+    let most: f64 = 0.0
+    let hz = low
+    while hz < high { let s = strength(x, hz, from, to); if s > most { most = s; best = hz }; hz += 4.0 }
+    best
+}
+
+test "every sound starts and ends in silence, is as strong as it should be, and is short" {
+    for c in CUES { for w in WEIGHTS { for way in WAYS {
+        for take in 0..takes(c) {
+            let x = samples(Chimes {}, c, How { weight: w, way }, take)
+            assert std.f64.abs(x[0]) < 0.03 && std.f64.abs(x[x.len() - 1]) < 0.0001
+            let now = strongest(x)
+            assert now <= loudness(c, w) * 1.01 && now > loudness(c, w) * 0.9
+            assert x.len() <= samples_in(LONGEST)
+            // What answers a key press is over before the next one.
+            if c == .Type || c == .Select || c == .Toggle { assert x.len() < samples_in(0.5) }
+            let bias: f64 = 0.0
+            for v in x { assert std.f64.abs(v) <= 0.81; bias += v }
+            assert std.f64.abs(bias / x.len().to_f64()) < 0.01
+        }
+    } } }
+}
+
+test "what carries a meaning is the same every time, and what is heard often is not" {
+    for c in CUES {
+        assert samples(Chimes {}, c, How {}, 0) == samples(Chimes {}, c, How {}, 0)
+        if takes(c) > 1 { assert samples(Chimes {}, c, How {}, 0) != samples(Chimes {}, c, How {}, 1) }
+    }
+}
+
+test "each weight is its own arrangement, not a volume" {
+    for c in CUES {
+        if c == .Join || c == .AllDone { continue }
+        assert chimes(c, How { weight: .Strong }, 1.0).len() > chimes(c, How { weight: .Subtle }, 1.0).len()
+    }
+}
+
+test "nothing is quieter than typing or louder than being needed" {
+    for c in CUES { assert loudness(c, .Normal) >= loudness(.Type, .Normal) && loudness(c, .Normal) <= loudness(.Attention, .Normal) }
+}
+
+test "names always get the same voice, and spread over all of them" {
+    let seen: Vec<u64> = []
+    for k in 0..100 { let n = voice_number("bot$k"); assert n == voice_number("bot$k"); if !seen.contains(n) { seen.push(n) } }
+    assert seen.len() == VOICES
+}
+
+test "an app can bring its own set, and living things waver" {
+    let x = samples(Hum {}, .Ready, How {})
+    assert strongest(x) > 0.09
+    let steady = render([Layer { body: HUM, hz: 500.0, hold: 1.0, fall: 0.05 }], 0.1)
+    let alive = render([Layer { body: HUM, hz: 500.0, hold: 1.0, fall: 0.05, wander: 0.009 }], 0.1)
+    assert steady != alive
+    for t in [0.2f64, 0.5, 0.8] { assert std.f64.abs(heard(alive, 450.0, 550.0, t, t + 0.05) - 500.0) < 10.0 }
+    // Twice the pitch is there at the strength asked for.
+    let share = strength(steady, 1000.0, 0.1, 0.2) / strength(steady, 500.0, 0.1, 0.2)
+    assert share > 0.28 && share < 0.32
+}
+
+test "back goes the other way" {
+    for c in [Cue.Open, .Navigate] { assert chimes(c, How {}, 1.0)[0].hz > chimes(c, How {}, 1.0)[0].from }
+    assert chimes(.Navigate, How { way: .Back }, 1.0)[0].hz < chimes(.Navigate, How { way: .Back }, 1.0)[0].from
+    assert chimes(.Toggle, How { way: .Back }, 1.0)[1].hz < chimes(.Toggle, How { way: .Back }, 1.0)[1].from
+}
+
+test "a wav file says what it holds" {
+    let w = wav([0.0, 1.0, -1.0])
+    assert w.len() == 50 && w[..4] == b"RIFF" && w[4] == 42 && w[40] == 6
+    assert w[46] == 255 && w[47] == 127 && w[48] == 1 && w[49] == 128
+}
+
+test "names go both ways" { for c in CUES { assert cue_named(c.name()) == .Some(c) }; assert cue_named("moo") == .None }
+
+test "no two recordings share a number" {
+    let seen: Map<u64, bool> = Map.new<u64, bool>()
+    let count: u64 = 0
+    for volume in [0.5f64, 1.0] {
+        let s = Speaker.new("x", Chimes {})
+        s.set_volume(volume)
+        for c in [Cue.Type, .Select, .Ready] { for w in WEIGHTS { for way in WAYS { for who in ["", "fabre"] { for take in 0..takes(c) {
+            let n = s.number(c, How { weight: w, way, who: who.clone() }, take)
+            if seen.lookup(n) is .None { seen.insert(n, true); count += 1 }
+        } } } } }
+    }
+    // Typing has 8 recordings, choosing 4 each way, an answer 1 for each voice; by weight and volume.
+    let voices: u64 = if voice_number("fabre") == voice_number("") { 1 } else { 2 }
+    assert count == (8 + 4 * 2 + voices) * 3 * 2
+}

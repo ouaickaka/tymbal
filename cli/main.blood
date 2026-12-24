@@ -1,0 +1,66 @@
+/// `tymbal` from the shell: hear the cues, or write them out as WAV files.
+namespace tymbal_cli
+
+const HELP: str = "tymbal, sounds for terminal apps
+
+  tymbal                 every cue, one after another
+  tymbal CUE [WHO]       one cue, in the voice of WHO
+  tymbal write FOLDER    every cue as a WAV file
+  tymbal list            the cues and what each is for
+
+  --subtle, --strong     how much it matters
+  --back                 an earlier choice, the previous page, or switching off
+"
+
+struct Asked { words: Vec<str>, how: tymbal.How, bad: bool }
+
+fn asked() -> Asked needs { std.sys.Env } {
+    let a = Asked { words: [], how: tymbal.How {}, bad: false }
+    for x in std.os.args() {
+        match x {
+            "--subtle" => a.how.weight = .Subtle,
+            "--strong" => a.how.weight = .Strong,
+            "--back" => a.how.way = .Back,
+            _ => if x.starts_with("--") { a.bad = true } else { a.words.push(x.clone()) },
+        }
+    }
+    a
+}
+
+fn say(t: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out(t) ?? () }
+
+fn list_all() needs { std.sys.Stdio } { for c in tymbal.CUES { say("${c.name()}\t${c.job()}\n") } }
+
+fn write_all(folder: str, how: tymbal.How) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(folder)?
+    for c in tymbal.CUES { std.sys.Fs.write_atomic("$folder/${c.name()}.wav", tymbal.wav(tymbal.samples(tymbal.Chimes {}, c, how)))? }
+}
+
+fn play_all(mut s: tymbal.Speaker<tymbal.Chimes>, how: tymbal.How) needs { tymbal.AudioSys, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } {
+    for c in tymbal.CUES {
+        say("${c.name()}\t${c.job()}\n")
+        let times: u64 = match c { .Type => 8, .Select => 3, _ => 1 }
+        for _ in 0..times { s.play(c, how); std.sys.Clock.sleep(std.time.millis(120)) }
+        std.sys.Clock.sleep(std.time.millis(1100))
+    }
+}
+
+fn run(a: Asked) -> u8 needs { tymbal.AudioSys, std.sys.Host } {
+    let count = a.words.len()
+    let what = if count == 0 { "" } else { a.words[0].clone() }
+    if what == "list" { list_all(); return 0 }
+    if what == "write" && count == 2 {
+        return try { write_all(a.words[1], a.how)?; 0 } catch { std.sys.IoError { kind, .. } => { std.sys.Stdio.eprintln("${a.words[1]}: $kind"); 1 } }
+    }
+    let s = tymbal.Speaker.new("${std.sys.Env.var("TMPDIR") ?? "/tmp"}/tymbal", tymbal.Chimes {})
+    if count == 0 && !a.bad { play_all(mut s, a.how); return 0 }
+    let .Some(c) = tymbal.cue_named(what) else { say(HELP); return if what == "help" { 0 } else { 2 } }
+    let how = a.how.clone()
+    if count > 1 { how.who = a.words[1].clone() }
+    s.play(c, how)
+    // The sound stops if the program does.
+    std.sys.Clock.sleep(std.time.millis(1700))
+    0
+}
+
+pub fn main() -> u8 needs { std.sys.Host } { provide { tymbal.AudioSys } { run(asked()) } }

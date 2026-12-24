@@ -1,0 +1,92 @@
+/// The set that comes with tymbal: wood for how something ended, glass for someone wanting you, air for what
+/// opens and closes.
+namespace tymbal
+
+/// A high C.
+const HIGH: f64 = 1046.5
+
+pub struct Chimes {}
+
+impl Sounds for Chimes {
+    fn name(s: Chimes) -> str { "chimes" }
+    fn layers(s: Chimes, c: Cue, how: How, drift: f64) -> Vec<Layer> { chimes(c, how, drift) }
+}
+
+fn struck(body: Body, hz: f64, fall: f64, level: f64, at: f64 = 0.0) -> Layer { Layer { body, hz, fall, level, at } }
+
+fn breath(hz: f64, q: f64, fall: f64, level: f64) -> Layer { Layer { body: .Air, hz, q, rise: 0.001, fall, level } }
+
+fn chimes(c: Cue, how: How, drift: f64) -> Vec<Layer> {
+    let subtle = how.weight == .Subtle
+    let strong = how.weight == .Strong
+    let back = how.way == .Back
+    let v = voice_of(how.who)
+    let own = HIGH * v.note * (if v.low { 0.5 } else { 1.0 })
+    let mid = HIGH / 2.0
+    let out: Vec<Layer> = []
+    match c {
+        .Type => {
+            let size = key_size(how.key)
+            out.push(breath(1500.0 / size * drift, 3.0, 0.010 * size, 1.2)); out.push(breath(320.0 / size, 2.5, 0.016 * size, 1.0))
+            also(mut out, !subtle, breath(3600.0 * drift, 1.0, 0.004, 1.0))
+        }
+        .Tap => {
+            out.push(struck(.Glass, HIGH * drift, 0.035, 0.6))
+            also(mut out, !subtle, breath(4200.0, 1.2, 0.003, 0.6))
+            also(mut out, strong, struck(.Mallet, mid / 2.0, 0.05, 0.8))
+        }
+        .Select => {
+            let hz = drift * (if back { 0.95 } else { 1.05 })
+            out.push(breath(2700.0 * hz, 2.2, 0.005, 1.0)); out.push(struck(.Mallet, HIGH * hz, 0.012, 0.35))
+            also(mut out, strong, struck(.Mallet, mid * hz, 0.025, 0.5))
+        }
+        .Toggle => {
+            out.push(breath(1900.0, 1.6, 0.007, 1.0))
+            out.push(Layer { body: .Mallet, hz: if back { mid } else { mid * 1.5 }, from: if back { mid * 1.5 } else { mid }, over: 0.03, at: 0.004, fall: 0.025, level: 0.7 })
+            also(mut out, strong, struck(.Mallet, mid / 2.0, 0.04, 0.6))
+        }
+        .Open => {
+            out.push(Layer { body: .Air, hz: 1700.0, from: 600.0, over: 0.10, q: 1.5, rise: 0.05, fall: 0.035 })
+            also(mut out, !subtle, Layer { body: .Mallet, hz: mid * 1.5, at: 0.04, rise: 0.012, fall: 0.07, level: 0.16 })
+            also(mut out, strong, Layer { body: .Mallet, hz: mid / 2.0, at: 0.04, rise: 0.012, fall: 0.09, level: 0.2 })
+        }
+        .Close => {
+            out.push(Layer { body: .Air, hz: 500.0, from: 1500.0, over: 0.08, q: 1.5, rise: 0.018, fall: 0.035 })
+            also(mut out, !subtle, Layer { body: .Mallet, hz: mid, at: 0.03, rise: 0.006, fall: 0.05, level: 0.22 })
+            also(mut out, strong, Layer { body: .Mallet, hz: mid / 4.0, at: 0.05, rise: 0.004, fall: 0.06, level: 0.4 })
+        }
+        .Navigate => {
+            out.push(Layer { body: .Air, hz: if back { 600.0 } else { 2000.0 }, from: if back { 2000.0 } else { 600.0 }, over: 0.18, q: 1.3, rise: 0.08, fall: 0.04 })
+            also(mut out, strong, Layer { body: .Pure, hz: if back { mid / 2.0 } else { mid }, from: if back { mid } else { mid / 2.0 }, over: 0.18, rise: 0.08, fall: 0.05, level: 0.3 })
+        }
+        .Loading => {
+            out.push(Layer { body: .Pure, hz: mid / 2.0, rise: 0.14, fall: 0.13 })
+            also(mut out, !subtle, Layer { body: .Pure, hz: mid * 0.75, rise: 0.18, fall: 0.11, level: 0.4 })
+        }
+        .Success => {
+            out.push(struck(.Mallet, mid, 0.12, 1.0)); out.push(struck(.Mallet, mid * 1.5, 0.14, 0.8, 0.07))
+            also(mut out, !subtle, struck(.Mallet, HIGH * 1.25, 0.16, 0.55, 0.14))
+            also(mut out, strong, struck(.Mallet, mid / 2.0, 0.20, 0.8, 0.14))
+        }
+        .Ready => {
+            out.push(struck(.Glass, own, 0.15, 0.8))
+            also(mut out, !subtle, struck(.Mallet, own / 2.0, 0.12, 0.6))
+            also(mut out, strong, struck(.Glass, own, 0.18, 0.7, 0.16))
+        }
+        .Attention => {
+            out.push(struck(.Glass, own, 0.12, 0.9)); out.push(struck(.Glass, own * 1.5, 0.20, 1.0, 0.13))
+            also(mut out, strong, struck(.Glass, own * 1.5, 0.20, 1.0, 0.36))
+        }
+        .Warning => {
+            out.push(struck(.Mallet, mid * 1.125, 0.10, 1.0)); out.push(struck(.Mallet, mid * 1.125, 0.13, 0.8, 0.14))
+            also(mut out, strong, struck(.Mallet, mid * 0.75, 0.14, 0.8, 0.14))
+        }
+        .Error => {
+            out.push(struck(.Mallet, mid * 0.75, 0.09, 1.0)); out.push(struck(.Mallet, mid * 0.6, 0.13, 1.0, 0.10))
+            also(mut out, strong, breath(240.0, 1.4, 0.03, 0.9))
+        }
+        .Join => { for k in 0..4 { out.push(struck(.Glass, own * [0.5f64, 0.75, 0.9375, 1.0][k], 0.07 + 0.03 * k.to_f64(), 0.6 + 0.1 * k.to_f64(), 0.075 * k.to_f64())) } }
+        .AllDone => { for k in 0..5 { out.push(struck(.Mallet, mid * NOTES[k] * 1.25, 0.16, 0.8, 0.06 * k.to_f64())) }; out.push(struck(.Glass, HIGH, 0.18, 0.7, 0.34)) }
+    }
+    out
+}

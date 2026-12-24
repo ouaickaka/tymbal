@@ -1,0 +1,7 @@
+namespace tymbal_cli
+
+/// Making the longest cue.
+pub fn bench_all_done(mut b: std.perf.Bencher) -> u64 { let n: u64 = 0; while b.step() { n = n.wrapping_add(tymbal.samples(tymbal.Chimes {}, .AllDone, tymbal.How {}).len()) }; n }
+
+/// Making one key stroke.
+pub fn bench_type(mut b: std.perf.Bencher) -> u64 { let n: u64 = 0; while b.step() { n = n.wrapping_add(tymbal.samples(tymbal.Chimes {}, .Type, tymbal.How {}).len()) }; n }

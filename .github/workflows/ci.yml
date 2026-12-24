@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Clang and lld
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends clang lld
+      - name: Install Blood
+        run: |
+          BLOOD_VERSION=$(sed -n 's/^ *toolchain: "\(.*\)"$/\1/p' workspace.blood)
+          export BLOOD_VERSION
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/install.sh" "https://raw.githubusercontent.com/anomalyco/blood/v$BLOOD_VERSION/tools/install/install.sh"
+          sh "$RUNNER_TEMP/install.sh"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - run: blood check
+      - run: blood test
+      - run: blood build tymbal_cli.main --release -o tymbal-bin
+      - name: Write every cue
+        run: ./tymbal-bin write cues && test "$(ls cues | wc -l)" -eq 15
+      - name: Hand a cue to the player
+        if: runner.os == 'Linux'
+        run: |
+          # There is no sound card here, so a stand-in says what it was asked to play.
+          mkdir -p stand-in
+          printf '#!/bin/sh\ncp "$1" "%s/played.wav"\n' "$PWD" > stand-in/pw-play
+          chmod +x stand-in/pw-play
+          PATH="$PWD/stand-in:$PATH" ./tymbal-bin success
+          cmp played.wav cues/success.wav

@@ -1,0 +1,243 @@
+/// Turns a description of a sound into samples. Nothing here touches the outside world, so the same
+/// description always gives the same samples.
+namespace tymbal
+
+pub const RATE: u64 = 48000
+/// No sound lasts longer, whatever its layers say.
+pub const LONGEST: f64 = 1.6
+/// Pitch and level are worked out once per this many samples and drawn straight in between.
+const BLOCK: u64 = 16
+
+/// What a layer is made of.
+@derive(Copy)
+pub enum Body {
+    /// A struck glass.
+    Glass
+    /// A soft beater on a wooden bar.
+    Mallet
+    /// One plain tone.
+    Pure
+    /// Noise through a narrow band.
+    Air
+    /// Anything that hums, blows or buzzes: how strong its pitch is, then twice it, three times it and so on.
+    Stack { levels: [f64; 6] }
+}
+
+/// One part of a sound. Times are in seconds, pitches in Hz.
+@derive(Copy)
+pub struct Layer {
+    pub body: Body
+    /// Where the pitch settles. It starts at `from` (0 is the same pitch) and takes `over` to get there.
+    pub hz: f64
+    pub from: f64 = 0.0
+    pub over: f64 = 0.0
+    pub at: f64 = 0.0
+    /// The level grows for `rise`, stays for `hold`, then falls by a factor of e every `fall`.
+    pub rise: f64 = 0.002
+    pub hold: f64 = 0.0
+    pub fall: f64
+    pub level: f64 = 1.0
+    /// How narrow the band of an `Air` layer is.
+    pub q: f64 = 1.0
+    /// How unsteady it is, for living things: 0.01 moves the pitch up to 1% and the level along with it.
+    pub wander: f64 = 0.0
+}
+
+/// An overtone: how many times the pitch, how loud, and how much of the fall it gets.
+@derive(Copy)
+struct Partial { times: f64, level: f64, lasts: f64 }
+
+fn stack(levels: [f64; 6]) -> Vec<Partial> {
+    [Partial { times: (k + 1).to_f64(), level: levels[k], lasts: 1.0 / (1.0 + 0.25 * k.to_f64()) } for k in 0..6 if levels[k] > 0.0]
+}
+
+fn partials(b: Body) -> Vec<Partial> {
+    match b {
+        .Stack { levels } => stack(levels),
+        // A struck glass: its overtones are not whole multiples, and the high ones go first.
+        .Glass => [
+            Partial { times: 1.0, level: 1.0, lasts: 1.0 }, Partial { times: 1.004, level: 0.4, lasts: 0.8 },
+            Partial { times: 2.76, level: 0.3, lasts: 0.4 }, Partial { times: 5.4, level: 0.12, lasts: 0.15 },
+        ],
+        // A soft beater on a wooden bar, tuned so its first overtone is two octaves up.
+        .Mallet => [
+            Partial { times: 1.0, level: 1.0, lasts: 1.0 }, Partial { times: 4.0, level: 0.16, lasts: 0.25 },
+            Partial { times: 9.8, level: 0.05, lasts: 0.08 },
+        ],
+        .Pure => [Partial { times: 1.0, level: 1.0, lasts: 1.0 }],
+        .Air => [],
+    }
+}
+
+fn next(mut r: u64) -> f64 {
+    r = r ^ (r << 13); r = r ^ (r >> 7); r = r ^ (r << 17)
+    (r >> 11).to_f64() / 4503599627370496.0 - 1.0
+}
+
+fn seeded(seed: u64) -> u64 { (seed + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1 }
+
+fn ease(x: f64) -> f64 { let c = std.num.clamp<f64>(x, 0.0, 1.0); c * c * (3.0 - 2.0 * c) }
+
+fn Layer.level_at(l: Layer, t: f64, lasts: f64) -> f64 {
+    if t < l.rise { return ease(t / l.rise) }
+    let past = t - l.rise - l.hold
+    if past <= 0.0 { 1.0 } else { std.f64.exp(-past / (l.fall * lasts)) }
+}
+
+/// Moves by equal steps of pitch rather than of Hz, easing in and out.
+fn Layer.pitch_at(l: Layer, t: f64) -> f64 {
+    if l.from <= 0.0 || l.over <= 0.0 || t >= l.over { return l.hz }
+    l.from * std.f64.pow(l.hz / l.from, ease(t / l.over))
+}
+
+fn Layer.ends(l: Layer) -> f64 { l.at + l.rise + l.hold + l.fall * 7.0 }
+
+fn samples_in(seconds: f64) -> u64 { (seconds * RATE.to_f64()).to_u64() }
+
+/// The layers mixed together, `loud` being the strongest 30 ms (1 is as strong as a sound can be). `seed` picks
+/// the noise and the wander, so two strokes of a key are not the same recording twice.
+pub fn render(layers: [Layer], loud: f64, seed: u64 = 1) -> Vec<f64> {
+    let long: f64 = 0.0
+    for l in layers { long = std.num.max(long, l.ends()) }
+    let out: Vec<f64> = Vec.filled(samples_in(std.num.min(long, LONGEST)), 0.0)
+    for k in 0..layers.len() {
+        let own = seeded(seed * 64 + k)
+        if layers[k].body is .Air { add_air(mut out, layers[k], own) } else { add_tone(mut out, layers[k], own) }
+    }
+    finish(mut out, loud)
+    out
+}
+
+/// The pitch and the level of a layer at the edge of every block.
+fn course(l: Layer, blocks: u64, seed: u64) -> (Vec<f64>, Vec<f64>) {
+    let dt = BLOCK.to_f64() / RATE.to_f64()
+    let r = seed
+    let pitch: Vec<f64> = Vec.with_capacity<f64>(blocks + 1)
+    let sway: Vec<f64> = Vec.with_capacity<f64>(blocks + 1)
+    let off: f64 = 0.0
+    let drift: f64 = 0.0
+    let lean: f64 = 0.0
+    let wild = l.wander > 0.0
+    for k in 0..blocks + 1 {
+        // A new aim every 20 ms.
+        if wild && k % 60 == 0 { drift = next(mut r) * l.wander; lean = next(mut r) * l.wander * 24.0 }
+        off += (drift - off) * 0.02
+        pitch.push(l.pitch_at(k.to_f64() * dt) * (1.0 + off))
+        sway.push(if wild { 1.0 + lean * ease((k % 60).to_f64() / 30.0) * ease((60 - k % 60).to_f64() / 30.0) } else { 1.0 })
+    }
+    (pitch, sway)
+}
+
+fn add_tone(mut out: [f64], l: Layer, seed: u64) {
+    let from = samples_in(l.at)
+    if from >= out.len() { return }
+    let blocks = (out.len() - from) / BLOCK
+    let (pitch, sway) = course(l, blocks, seed)
+    let dt = BLOCK.to_f64() / RATE.to_f64()
+    let step = 2.0 * std.f64.PI / RATE.to_f64()
+    let each = BLOCK.to_f64()
+    let top = std.num.max(l.hz, l.from)
+    for p in partials(l.body) {
+        // Above what the ear or the format can hold, it would only fold back as a wrong note.
+        if top * p.times > 20000.0 { continue }
+        let angle: f64 = 0.0
+        let level: f64 = 0.0
+        for b in 0..blocks {
+            let goal = l.level_at((b + 1).to_f64() * dt, p.lasts) * l.level * p.level * sway[b + 1]
+            if goal < 0.0002 && level < 0.0002 && b.to_f64() * dt > l.rise { break }
+            // One turn of a wheel per sample, instead of a sine for each.
+            let turn = pitch[b] * p.times * step
+            let (s, c) = std.f64.sin_cos(angle)
+            let (ts, tc) = std.f64.sin_cos(turn)
+            let climb = (goal - level) / each
+            let at = from + b * BLOCK
+            for k in at..at + BLOCK {
+                out[k] += s * level
+                level += climb
+                let n = s * tc + c * ts
+                c = c * tc - s * ts
+                s = n
+            }
+            level = goal
+            angle += turn * each
+            if angle > 6.283185307179586 { angle -= 6.283185307179586 * std.f64.floor(angle / 6.283185307179586) }
+        }
+    }
+}
+
+fn add_air(mut out: [f64], l: Layer, seed: u64) {
+    let from = samples_in(l.at)
+    if from >= out.len() { return }
+    let dt = BLOCK.to_f64() / RATE.to_f64()
+    let r = seed
+    let low: f64 = 0.0
+    let band: f64 = 0.0
+    let level: f64 = 0.0
+    for b in 0..(out.len() - from) / BLOCK {
+        let t = b.to_f64() * dt
+        let goal = l.level_at(t + dt, 1.0) * l.level / l.q
+        if goal < 0.0002 && level < 0.0002 && t > l.rise { break }
+        // A state variable filter: steady even while its pitch moves.
+        let (s, c) = std.f64.sin_cos(std.f64.PI * l.pitch_at(t) / RATE.to_f64())
+        let g = s / c
+        let damp = g + 1.0 / l.q
+        let whole = 1.0 / (1.0 + g * damp)
+        let climb = (goal - level) / BLOCK.to_f64()
+        let at = from + b * BLOCK
+        for k in at..at + BLOCK {
+            let h = (next(mut r) - low - band * damp) * whole
+            let mid = band + g * h
+            let w = low + g * mid
+            band = mid + g * h
+            low = w + g * mid
+            out[k] += mid * level
+            level += climb
+        }
+        level = goal
+    }
+}
+
+/// The strongest 30 ms: closer to how loud something seems than its highest peak is.
+fn strongest(x: [f64]) -> f64 {
+    let n = samples_in(0.03)
+    let sum: f64 = 0.0
+    let best: f64 = 0.0
+    for k in 0..x.len() {
+        sum += x[k] * x[k]
+        if k >= n { sum -= x[k - n] * x[k - n] }
+        best = std.num.max(best, sum)
+    }
+    std.f64.sqrt(best / n.to_f64())
+}
+
+fn finish(mut out: [f64], loud: f64) {
+    let now = strongest(out)
+    if now == 0.0 { return }
+    let top: f64 = 0.0
+    for x in out { top = std.num.max(top, std.f64.abs(x)) }
+    let gain = std.num.min(loud / now, 0.8 / top)
+    // The last few milliseconds go down to nothing, so no sound ends in a click.
+    let fade = std.num.min(samples_in(0.006), out.len())
+    let last = out.len() - fade
+    for k in 0..last { out[k] *= gain }
+    for k in last..out.len() { out[k] *= gain * (out.len() - 1 - k).to_f64() / fade.to_f64() }
+}
+
+fn put(mut out: Vec<u8>, v: u64, n: u64) { for k in 0..n { out.push(((v >> (8 * k)) & 255).to_u8()) } }
+
+/// A WAV file: one channel, 16 bits.
+pub fn wav(samples: [f64]) -> Vec<u8> {
+    let bytes = samples.len() * 2
+    let out: Vec<u8> = Vec.with_capacity<u8>(44 + bytes)
+    for c in b"RIFF" { out.push(c) }
+    put(mut out, 36 + bytes, 4)
+    for c in b"WAVEfmt " { out.push(c) }
+    for (v, n) in [(16u64, 4u64), (1, 2), (1, 2), (RATE, 4), (RATE * 2, 4), (2, 2), (16, 2)] { put(mut out, v, n) }
+    for c in b"data" { out.push(c) }
+    put(mut out, bytes, 4)
+    for x in samples {
+        let v = std.f64.round(std.num.clamp<f64>(x, -1.0, 1.0) * 32767.0).to_i64()
+        put(mut out, (if v < 0 { v + 65536 } else { v }).to_u64(), 2)
+    }
+    out
+}
