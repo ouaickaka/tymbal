@@ -1,8 +1,8 @@
 # tymbal
 
-[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://ouaickaka.github.io/tymbal/)
+[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://tymbal.byeblud.com/)
 
-**[Hear every sound](https://ouaickaka.github.io/tymbal/)**
+**[Hear every sound](https://tymbal.byeblud.com/)**
 
 Interface sounds for terminal apps and websites, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
 
