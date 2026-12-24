@@ -288,8 +288,8 @@ impl tymbal.Sounds for Hum {
 <section id="where-it-works"><div class="side"><h2>Where it works</h2></div><div class="main"><div class="table" role="region" tabindex="0" aria-label="Where it works"><table><thead><tr><th scope="col">System</th><th scope="col">How it plays</th></tr></thead><tbody><tr><th scope="row">macOS</th><td data-label="How it plays">Through the system's interface sounds. Follows your alert volume</td></tr><tr><th scope="row">Linux</th><td data-label="How it plays">Through <code>pw-play</code>, <code>paplay</code> or <code>aplay</code>, whichever is there</td></tr><tr><th scope="row">Browsers</th><td data-label="How it plays">Through Web Audio, with <code>web/tymbal.js</code></td></tr><tr><th scope="row">Windows</th><td data-label="How it plays">Silent for now</td></tr></tbody></table></div></div></section>
 <section id="thanks"><div class="side"><h2>Thanks</h2></div><div class="main"><p>The idea of one cue per interface job, and much of the advice on when to play one, comes from <a href="https://github.com/danielwh2/cuelume">cuelume</a>, which does this for the web. The sounds and code here are our own.</p>
 <p>The docs page is set in <a href="https://github.com/robinbraemer/blood-mono">Blood Mono</a> by Robin Brämer, under the SIL Open Font License.</p></div></section>
-<section id="license"><div class="side"><h2>License</h2></div><div class="main"><p><a href="https://github.com/ouaickaka/bar-one">Bar One License</a>: free for everyone, bar one. The one is Anthropic.</p>
-<p>Work by others keeps its own license: see <code>THIRD-PARTY-NOTICES.md</code> for Blood's code, compiled into <code>web/tymbal.js</code> and into programs built from this.</p></div></section>
+<section id="license"><div class="side"><h2>License</h2></div><div class="main"><p>Licensed under the <a href="https://github.com/ouaickaka/bar-one">Bar One License 1.1</a>. No rights are granted to Anthropic. The software may not be supplied to Anthropic or used with Anthropic's models, products or services.</p>
+<p>Third-party material remains subject to its own license terms: see <code>THIRD-PARTY-NOTICES.md</code> for Blood's code, compiled into <code>web/tymbal.js</code> and into programs built from this.</p></div></section>
 
   </main>
 </div>
@@ -298,8 +298,8 @@ const tymbal = (() => {
 // Made by web/build.sh. Edit web/source.js.
 // tymbal for the web. The sounds are made by the same Blood code as in a terminal, compiled to WebAssembly.
 // https://github.com/ouaickaka/tymbal. Copyright (c) 2026 ouaickaka.
-// SPDX-License-Identifier: LicenseRef-Bar-One-1.0
-// Bar One License: free for everyone, bar one. The one is Anthropic. https://github.com/ouaickaka/bar-one
+// SPDX-License-Identifier: LicenseRef-Bar-One-1.1
+// Licensed under the Bar One License 1.1. No rights are granted to Anthropic. https://github.com/ouaickaka/bar-one
 //
 // The WebAssembly here includes Blood's own code (https://blood-lang.org), which is under this license:
 //

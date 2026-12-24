@@ -1,7 +1,7 @@
 // tymbal for the web. The sounds are made by the same Blood code as in a terminal, compiled to WebAssembly.
 // https://github.com/ouaickaka/tymbal. Copyright (c) 2026 ouaickaka.
-// SPDX-License-Identifier: LicenseRef-Bar-One-1.0
-// Bar One License: free for everyone, bar one. The one is Anthropic. https://github.com/ouaickaka/bar-one
+// SPDX-License-Identifier: LicenseRef-Bar-One-1.1
+// Licensed under the Bar One License 1.1. No rights are granted to Anthropic. https://github.com/ouaickaka/bar-one
 //
 // The WebAssembly here includes Blood's own code (https://blood-lang.org), which is under this license:
 //

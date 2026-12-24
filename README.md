@@ -234,6 +234,6 @@ The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono)
 
 ## License
 
-[Bar One License](https://github.com/ouaickaka/bar-one): free for everyone, bar one. The one is Anthropic.
+Licensed under the [Bar One License 1.1](https://github.com/ouaickaka/bar-one). No rights are granted to Anthropic. The software may not be supplied to Anthropic or used with Anthropic's models, products or services.
 
-Work by others keeps its own license: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/tymbal.js` and into programs built from this.
+Third-party material remains subject to its own license terms: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/tymbal.js` and into programs built from this.
