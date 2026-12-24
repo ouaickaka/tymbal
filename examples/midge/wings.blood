@@ -121,7 +121,6 @@ fn moves(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
 fn outcomes(c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
     let subtle = how.weight == .Subtle
     let strong = how.weight == .Strong
-    let back = how.way == .Back
     let v = tymbal.voice_of(how.who)
     let out: Vec<tymbal.Layer> = []
     match c {
