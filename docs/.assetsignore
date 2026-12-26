@@ -1,0 +1,9 @@
+# What makes the page, and what tools leave behind. Not part of the site.
+build.py
+page.html
+deep.js
+score.js
+going.js
+.blood
+.nojekyll
+.DS_Store
