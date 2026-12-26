@@ -83,6 +83,8 @@ play('attention', { who: 'fabre', weight: 'strong' });
 | `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; Bruit saves none |
 | `setSounds('chimes')` | Changes the set: `'blood'`, `'chimes'` or `'midge'` |
 
+On an iPhone, sound is allowed only from the moment a finger is lifted, so play from a tap, not from a hold. A phone on silent keeps the sounds quiet, as sounds of an app should; if yours must be heard anyway, set `navigator.audioSession.type` to `'playback'` where it exists.
+
 `data-bruit-weight`, `data-bruit-who`, `data-bruit-set` and `data-bruit-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent, and so does a form the browser refuses to send. Browsers allow no sound until someone has clicked or typed.
 
 ## Which cue?
