@@ -149,14 +149,15 @@ let drawn = 0, flow = 0, cleared = false;
 const off = [];
 function paint(now) {
   const passed = Math.min(0.05, (now - drawn) / 1000 || 0); drawn = now;
-  const box = artery.getBoundingClientRect(), wide = innerWidth >= 960;
-  if (!held && (box.bottom + 250 < 0 || box.top - 250 > innerHeight)) { if (!cleared) { deep.clear(); cleared = true; } return; }
+  const box = artery.getBoundingClientRect(), header = artery.closest('header').getBoundingClientRect(), wide = innerWidth >= 960;
+  if (!held && (header.bottom + 200 < 0 || header.top - 250 > innerHeight)) { if (!cleared) { deep.clear(); cleared = true; } return; }
   cleared = false;
   while (waves.length && now - waves[0] > 2600) waves.shift();
   const middle = [innerWidth / 2, innerHeight / 2];
   const s = {
     flow, travel: 0, T: now / 1000, mouse, pulseX: calm.matches ? -999 : ((now / 1000 * 210) % (innerWidth + 900)) - 400,
-    mid: box.y + box.height * (wide ? 0.45 : 0.4), R: wide ? Math.min(80, innerWidth * 0.056) : Math.min(44, box.height * 0.17), fork: innerWidth * (wide ? 0.72 : 0.56),
+    // Across the whole header, and where that is all words, on a phone, in the room left under them.
+    mid: wide ? header.top + header.height * 0.56 : box.y + box.height * 0.4,
     hole: 0, heart: 0, squeeze: 0, dark: 0, gentle: 0, near: 0, dent: 0, veil: 0,
     from: [box.x + box.width / 2, box.y + box.height * 0.45], vp: middle, beats: [], waves: calm.matches ? [] : waves.map(at => (now - at) / 1000 * 900 - 100),
     quiet: hushed(now), look: ['blood', 'chimes', 'midge'].indexOf(held ? held.set : bruitSet()),
