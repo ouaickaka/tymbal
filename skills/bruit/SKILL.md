@@ -1,9 +1,9 @@
 ---
-name: tymbal
-description: Add interface sounds to a Blood terminal app or to a website with tymbal. Use when asked to add sound, audio cues, earcons, notification or typing sounds, or when a project already uses tymbal and a cue has to be chosen, changed or turned off.
+name: bruit
+description: Add interface sounds to a Blood terminal app or to a website with Bruit. Use when asked to add sound, audio cues, earcons, notification or typing sounds, or when a project already uses Bruit and a cue has to be chosen, changed or turned off.
 ---
 
-# tymbal
+# Bruit
 
 Fifteen cues, one for each thing an app does. The same Blood code makes them in a terminal and in a browser. No recordings, no dependencies.
 
@@ -14,15 +14,15 @@ First find out which kind of project this is: `package.blood` means a terminal a
 1. Install it, in the folder of the app's `package.blood`:
 
    ```sh
-   blood pkg add github:ouaickaka/tymbal@v0.4.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+   blood pkg add github:ouaickaka/bruit@v0.5.0 --path bruit --caps Clock,Fs,Process --allow-ffi
    ```
 
-2. Open the sound system in `main`. **It has to be `main`:** Blood refuses `provide { tymbal.AudioSys }` in any other function. If the app already has a `provide` there, add `tymbal.AudioSys` to it.
+2. Open the sound system in `main`. **It has to be `main`:** Blood refuses `provide { bruit.AudioSys }` in any other function. If the app already has a `provide` there, add `bruit.AudioSys` to it.
 
    ```blood
    pub fn main() needs { std.sys.Host } {
-       provide { tymbal.AudioSys } {
-           let sound = tymbal.Speaker.new("${std.sys.Env.var("HOME") ?? "/tmp"}/.cache/YOUR-APP/sounds", tymbal.Blood {})
+       provide { bruit.AudioSys } {
+           let sound = bruit.Speaker.new("${std.sys.Env.var("HOME") ?? "/tmp"}/.cache/YOUR-APP/sounds", bruit.Blood {})
            // What main did before goes here, given `mut sound` where it plays something.
        }
    }
@@ -31,9 +31,9 @@ First find out which kind of project this is: `package.blood` means a terminal a
 3. Make one speaker and pass it on as `mut`. Functions that play need these:
 
    ```blood
-   fn finish(mut sound: tymbal.Speaker<tymbal.Blood>) needs { tymbal.AudioSys, std.sys.Clock, std.sys.Fs, std.sys.Process } {
+   fn finish(mut sound: bruit.Speaker<bruit.Blood>) needs { bruit.AudioSys, std.sys.Clock, std.sys.Fs, std.sys.Process } {
        sound.play(.Success)
-       sound.play(.Ready, tymbal.How { who: "fabre", weight: .Subtle })
+       sound.play(.Ready, bruit.How { who: "fabre", weight: .Subtle })
    }
    ```
 
@@ -49,7 +49,7 @@ First find out which kind of project this is: `package.blood` means a terminal a
 
 It needs Blood 0.0.21 or newer.
 
-Sets: `tymbal.Blood {}` (drops, heartbeats, flow) and `tymbal.Chimes {}` (glass and wood). For an app's own set, see "Your own sounds" in the README.
+Sets: `bruit.Blood {}` (drops, heartbeats, flow) and `bruit.Chimes {}` (glass and wood). For an app's own set, see "Your own sounds" in the README.
 
 It plays on macOS and Linux. On Windows it is silent.
 
@@ -59,27 +59,27 @@ It plays on macOS and Linux. On Windows it is silent.
 
    ```html
    <script type="module">
-     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js';
+     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js';
      bind();
    </script>
    ```
 
-   With a `package.json` and a bundler, `npm install tymbal` (use the project's own package manager) and `import { bind } from 'tymbal'`. Types for TypeScript come with it.
+   With a `package.json` and a bundler, `npm install bruit` (use the project's own package manager) and `import { bind } from 'bruit'`. Types for TypeScript come with it.
 
    A page whose code is a plain `<script>` cannot see a module's imports. Load it like this instead, which also leaves the page working if the file cannot be fetched:
 
    ```js
    let play = () => {};
-   import('https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js').then(t => { play = t.play; t.bind(); }, () => {});
+   import('https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js').then(t => { play = t.play; t.bind(); }, () => {});
    ```
 
 2. Mark what should make a sound. `bind()` also covers what is added later, so call it once. In React: `useEffect(() => bind(), [])`, in a client component if the framework has them. Vue: `onMounted`. Svelte: `onMount(() => bind())`.
 
    ```html
-   <button data-tymbal="tap">Save</button>
-   <select data-tymbal="select">…</select>
-   <label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
-   <button data-tymbal="close" data-tymbal-weight="strong">Delete</button>
+   <button data-bruit="tap">Save</button>
+   <select data-bruit="select">…</select>
+   <label data-bruit="toggle"><input type="checkbox"> Dark mode</label>
+   <button data-bruit="close" data-bruit-weight="strong">Delete</button>
    ```
 
 3. Play outcomes from code, where they are known, not on the click that started them:
@@ -122,7 +122,7 @@ Pick by the job, not by how it sounds. Names are `.Tap` in Blood and `'tap'` on 
 
 - **Start with few.** On by default: how something ended or that someone is needed (`Success`, `Error`, `Warning`, `Ready`, `Attention`, `AllDone`). Off until asked for: everything that answers a key or a click (`Type`, `Select`, `Toggle`, `Open`, `Close`, `Navigate`, `Tap`), unless the user asked for those sounds.
 - **One end, one cue.** When a run ends, play only the one that matters most: `Error` if anything failed, then `Warning`, then `AllDone` for several things or `Success` for one.
-- **Always give a way to turn sound off,** and save that choice in the app's own settings. tymbal saves nothing. Terminal: `sound.set_on(false)`; a small command with no settings can read an environment variable, such as `MYAPP_SOUND=off`. Web: `setEnabled(false)`.
+- **Always give a way to turn sound off,** and save that choice in the app's own settings. Bruit saves nothing. Terminal: `sound.set_on(false)`; a small command with no settings can read an environment variable, such as `MYAPP_SOUND=off`. Web: `setEnabled(false)`.
 - **One cue per thing that happens.** Never one per word of a reply, line of a log, command an agent runs, or pointer passing over something.
 - **Never `Type` in a password field.** The web version sees to that by itself; a terminal app has to.
 - Do not play a sound where a message is needed. Sound comes on top of what is on the screen.

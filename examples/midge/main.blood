@@ -2,21 +2,21 @@ namespace midge_sounds
 
 fn write_all(folder: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all(folder)?
-    for c in tymbal.CUES { std.sys.Fs.write_atomic("$folder/${c.name()}.wav", tymbal.wav(tymbal.samples(Wings {}, c, tymbal.How {})))? }
+    for c in bruit.CUES { std.sys.Fs.write_atomic("$folder/${c.name()}.wav", bruit.wav(bruit.samples(Wings {}, c, bruit.How {})))? }
 }
 
 /// Plays every cue, or the one named, in the voice of whoever is named after it. `write FOLDER` saves them.
 pub fn main() needs { std.sys.Host } fails { std.sys.IoError } {
     let args = std.os.args()
     if args.len() == 2 && args[0] == "write" { write_all(args[1])?; return }
-    provide { tymbal.AudioSys } {
-        let s = tymbal.Speaker.new("${std.sys.Env.var("TMPDIR") ?? "/tmp"}/tymbal", Wings {})
-        for c in tymbal.CUES {
+    provide { bruit.AudioSys } {
+        let s = bruit.Speaker.new("${std.sys.Env.var("TMPDIR") ?? "/tmp"}/bruit", Wings {})
+        for c in bruit.CUES {
             if !args.is_empty() && args[0] != c.name() { continue }
             std.sys.Stdio.write_out("${c.name()}\t${c.job()}\n") ?? ()
             let who = if args.len() > 1 { args[1].clone() } else { "" }
             let times: u64 = match c { .Type => 8, .Select => 3, _ => 1 }
-            for _ in 0..times { s.play(c, tymbal.How { who: who.clone() }); std.sys.Clock.sleep(std.time.millis(120)) }
+            for _ in 0..times { s.play(c, bruit.How { who: who.clone() }); std.sys.Clock.sleep(std.time.millis(120)) }
             std.sys.Clock.sleep(std.time.millis(1500))
         }
     }

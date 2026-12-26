@@ -1,7 +1,7 @@
-/// `tymbal` from the shell.
+/// `bruit` from the shell.
 Package {
-    name: "tymbal-cli"
-    version: "0.4.0"
-    entry: "tymbal_cli.main"
-    deps: [Dep { name: "tymbal", caps: [.Clock, .Fs, .Process], allow_ffi: true }]
+    name: "bruit-cli"
+    version: "0.5.0"
+    entry: "bruit_cli.main"
+    deps: [Dep { name: "bruit", caps: [.Clock, .Fs, .Process], allow_ffi: true }]
 }

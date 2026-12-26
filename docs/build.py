@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Makes docs/index.html from docs/page.html, the README's tables and code, and web/tymbal.js.
-Needs blood, and web/tymbal.js to be built first. The page loads nothing but the font beside it."""
+"""Makes docs/index.html from docs/page.html, the README's tables and code, and web/bruit.js.
+Needs blood, and web/bruit.js to be built first. The page loads nothing but the font beside it."""
 import html, math, os, re, struct, subprocess, tempfile, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOOD = os.environ.get("BLOOD", str(Path.home() / ".local/blood/blood"))
 BARS, SPAN = 44, 1.1
-# The pictures beside each moment, from https://github.com/ouaickaka/venation. Kept in docs/icons.
+# The pictures beside each moment, from Purpura: https://github.com/ouaickaka/venation. Kept in docs/icons.
 ICONS = {
     "A message or command is sent": "send", "A key is typed": "quill", "The choice in a list or menu moves": "play", "A completion is accepted": "plus",
     "A setting is switched on or off": "settings", "A menu, panel or palette opens or closes": "book", "A dialog opens or closes": "chat", "Something is deleted": "trash",
@@ -34,7 +34,7 @@ def ribs(path):
 
 
 def cues(tmp):
-    run(BLOOD, "build", "tymbal_cli.main", "--release", "-o", tmp / "cli")
+    run(BLOOD, "build", "bruit_cli.main", "--release", "-o", tmp / "cli")
     run(BLOOD, "build", "midge_sounds.main", "--release", "-o", tmp / "midge")
     run(tmp / "cli", "write", tmp / "blood")
     run(tmp / "cli", "write", tmp / "chimes", "--chimes")
@@ -47,11 +47,11 @@ def cues(tmp):
 
 
 def engine():
-    """web/tymbal.js as part of the page, so the page also works opened straight from a folder."""
-    text = (ROOT / "web/tymbal.js").read_text()
+    """web/bruit.js as part of the page, so the page also works opened straight from a folder."""
+    text = (ROOT / "web/bruit.js").read_text()
     names = re.findall(r"^export (?:async )?(?:function|const) (\w+)", text, re.M)
     text = re.sub(r"^export ", "", text, flags=re.M)
-    return "const tymbal = (() => {\n" + text + "\nreturn { " + ", ".join(names) + " };\n})();"
+    return "const bruit = (() => {\n" + text + "\nreturn { " + ", ".join(names) + " };\n})();"
 
 
 def inline(t):

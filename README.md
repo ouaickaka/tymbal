@@ -1,27 +1,27 @@
-# tymbal
+# Bruit
 
-[![tymbal: a cicada made of red characters, lit up by a sound](docs/media/tymbal.png)](https://tymbal.byeblud.com/)
+[![Bruit: a cicada made of red characters, lit up by a sound](docs/media/bruit.png)](https://bruit.byeblud.com/)
 
-**[Hear every sound](https://tymbal.byeblud.com/)**
+**[Hear every sound](https://bruit.byeblud.com/)**
 
 Interface sounds for terminal apps and websites, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
 
-A tymbal is the part of an insect that makes the sound: the ribbed drum on a cicada.
+A bruit (said "broo-ee") is the whooshing sound blood makes in an artery, heard through a stethoscope.
 
 ## With an agent
 
 Paste this to it:
 
 ```text
-Set up tymbal from https://github.com/ouaickaka/tymbal and read its skill.
+Set up Bruit from https://github.com/ouaickaka/bruit and read its skill.
 ```
 
-[The skill](https://github.com/ouaickaka/tymbal/blob/main/skills/tymbal/SKILL.md) tells it how to install tymbal in a terminal app or on a website, which cue fits which moment, and to leave you a way to turn it off. To keep it, copy `skills/tymbal` into your agent's skills folder.
+[The skill](https://github.com/ouaickaka/bruit/blob/main/skills/bruit/SKILL.md) tells it how to install Bruit in a terminal app or on a website, which cue fits which moment, and to leave you a way to turn it off. To keep it, copy `skills/bruit` into your agent's skills folder.
 
 ## Install
 
 ```sh
-blood pkg add github:ouaickaka/tymbal@v0.4.0 --path tymbal --caps Clock,Fs,Process --allow-ffi
+blood pkg add github:ouaickaka/bruit@v0.5.0 --path bruit --caps Clock,Fs,Process --allow-ffi
 ```
 
 It needs the clock (so ten jobs ending together are one sound), files (where sounds are kept once made), processes (to play them on Linux) and FFI (to play them on a Mac). It never uses the network. Blood 0.0.21 or newer.
@@ -30,8 +30,8 @@ It needs the clock (so ten jobs ending together are one sound), files (where sou
 
 ```blood
 pub fn main() needs { std.sys.Host } {
-    provide { tymbal.AudioSys } {
-        let sound = tymbal.Speaker.new("/path/to/your/cache", tymbal.Blood {})
+    provide { bruit.AudioSys } {
+        let sound = bruit.Speaker.new("/path/to/your/cache", bruit.Blood {})
         sound.play(.Success)
         // The sound stops if the program ends.
         std.sys.Clock.sleep(std.time.seconds(1))
@@ -39,19 +39,19 @@ pub fn main() needs { std.sys.Host } {
 }
 ```
 
-`provide { tymbal.AudioSys }` has to be in your `main`. Blood lets an app hand out access to the system there and nowhere else.
+`provide { bruit.AudioSys }` has to be in your `main`. Blood lets an app hand out access to the system there and nowhere else.
 
 ## On the web
 
 The same code, compiled to WebAssembly: one file, 31 KB compressed, and the sounds match the terminal's sample for sample. Mark what should make a sound, then call `bind()` once.
 
 ```html
-<button data-tymbal="tap">Save</button>
-<textarea data-tymbal="type"></textarea>
-<label data-tymbal="toggle"><input type="checkbox"> Dark mode</label>
+<button data-bruit="tap">Save</button>
+<textarea data-bruit="type"></textarea>
+<label data-bruit="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/tymbal@v0.4.0/web/tymbal.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js';
   bind();
 </script>
 ```
@@ -59,11 +59,11 @@ The same code, compiled to WebAssembly: one file, 31 KB compressed, and the soun
 With a bundler, or for the types, install it:
 
 ```sh
-npm install tymbal
+npm install bruit
 ```
 
 ```js
-import { bind, play } from 'tymbal';
+import { bind, play } from 'bruit';
 ```
 
 It is plain JavaScript with types for TypeScript, and works on whatever ends up in the page. In React, call it once: `useEffect(() => bind(), [])`. In Vue, `onMounted`; in Svelte, `onMount(() => bind())`. On a server it does nothing. Tried with React, Vue, Svelte, Astro and Next.js, and with pages from Python, Ruby and Go.
@@ -80,10 +80,10 @@ play('attention', { who: 'fabre', weight: 'strong' });
 | `bind(root)` | Gives a sound to everything marked, now or later. Returns a function that undoes it |
 | `play(cue, how)` | Plays a cue. `how` takes `weight`, `way`, `key`, `who`, `set`, `volume` and `after`, in seconds |
 | `unlock()` | From a click, gets everything ready and says whether sound can play |
-| `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; tymbal saves none |
+| `setEnabled(on)`, `setVolume(0 to 1)` | Your app keeps the settings; Bruit saves none |
 | `setSounds('chimes')` | Changes the set: `'blood'`, `'chimes'` or `'midge'` |
 
-`data-tymbal-weight`, `data-tymbal-who`, `data-tymbal-set` and `data-tymbal-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent, and so does a form the browser refuses to send. Browsers allow no sound until someone has clicked or typed.
+`data-bruit-weight`, `data-bruit-who`, `data-bruit-set` and `data-bruit-way` work on an element or anything around it. Passwords, disabled controls and shortcuts stay silent, and so does a form the browser refuses to send. Browsers allow no sound until someone has clicked or typed.
 
 ## Which cue?
 
@@ -126,9 +126,9 @@ Start with how things ended and who is needed: `Success`, `Error`, `Warning`, `R
 ## How it was called for
 
 ```blood
-sound.play(.Success, tymbal.How { weight: .Strong })
-sound.play(.Navigate, tymbal.How { way: .Back })
-sound.play(.Attention, tymbal.How { who: "fabre" })
+sound.play(.Success, bruit.How { weight: .Strong })
+sound.play(.Navigate, bruit.How { way: .Back })
+sound.play(.Attention, bruit.How { who: "fabre" })
 ```
 
 | Field | Values | What it does |
@@ -150,7 +150,7 @@ A field a cue takes no notice of is ignored.
 | `set_on(bool)` | Turns sound on or off, from the next cue |
 | `set_volume(0.0 to 1.0)` | On top of the system's own volume |
 
-Your app keeps the settings; tymbal saves none.
+Your app keeps the settings; Bruit saves none.
 
 ## The sounds
 
@@ -170,15 +170,15 @@ A set of sounds is anything that says what each cue is made of. The cues, how lo
 @derive(Copy)
 pub struct Hum {}
 
-impl tymbal.Sounds for Hum {
+impl bruit.Sounds for Hum {
     fn name(s: Hum) -> str { "hum" }
-    fn layers(s: Hum, c: tymbal.Cue, how: tymbal.How, drift: f64) -> Vec<tymbal.Layer> {
+    fn layers(s: Hum, c: bruit.Cue, how: bruit.How, drift: f64) -> Vec<bruit.Layer> {
         match c {
             .Success => [
-                tymbal.Layer { body: .Mallet, hz: 523.0, fall: 0.12 },
-                tymbal.Layer { body: .Mallet, hz: 784.0, fall: 0.14, at: 0.07 },
+                bruit.Layer { body: .Mallet, hz: 523.0, fall: 0.12 },
+                bruit.Layer { body: .Mallet, hz: 784.0, fall: 0.14, at: 0.07 },
             ],
-            _ => [tymbal.Layer { body: .Glass, hz: 880.0 * drift, fall: 0.05 }],
+            _ => [bruit.Layer { body: .Glass, hz: 880.0 * drift, fall: 0.05 }],
         }
     }
 }
@@ -212,16 +212,16 @@ Times are in seconds. In a browser, a set of your own is added in `web/web.blood
 | --- | --- |
 | macOS | Through the system's interface sounds. Follows your alert volume |
 | Linux | Through `pw-play`, `paplay` or `aplay`, whichever is there |
-| Browsers | Through Web Audio, with `web/tymbal.js` |
+| Browsers | Through Web Audio, with `web/bruit.js` |
 | Windows | Silent for now |
 
 ## Try it
 
 ```sh
-blood build tymbal_cli.main --release -o tymbal-bin
-./tymbal-bin                      # every cue
-./tymbal-bin attention fabre      # one, in that voice
-./tymbal-bin write sounds         # save them as WAV files
+blood build bruit_cli.main --release -o bruit-bin
+./bruit-bin                      # every cue
+./bruit-bin attention fabre      # one, in that voice
+./bruit-bin write sounds         # save them as WAV files
 ```
 
 `web/build.sh` makes the file for browsers, and `docs/build.py` the docs page.
@@ -236,4 +236,4 @@ The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono)
 
 Licensed under the [Bar One License 1.0](https://github.com/ouaickaka/bar-one). No rights are granted to Anthropic. The software may not be supplied to Anthropic or used with Anthropic's models, products or services.
 
-Third-party material remains subject to its own license terms: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/tymbal.js` and into programs built from this.
+Third-party material remains subject to its own license terms: see `THIRD-PARTY-NOTICES.md` for Blood's code, compiled into `web/bruit.js` and into programs built from this.

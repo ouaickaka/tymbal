@@ -2,7 +2,7 @@
 
 ## Blood
 
-Blood's own code (https://blood-lang.org) is compiled into `web/tymbal.js`, into the page in `docs/` and into every program built from this source. It is under this license:
+Blood's own code (https://blood-lang.org) is compiled into `web/bruit.js`, into the page in `docs/` and into every program built from this source. It is under this license:
 
 MIT License
 

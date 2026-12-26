@@ -1,9 +1,9 @@
 // Cloudflare Workers static assets: docs/ is served as built, less what docs/.assetsignore names. No Worker code.
 {
-  "name": "tymbal",
+  "name": "bruit",
   "compatibility_date": "2026-12-24",
   "assets": {
     "directory": "./docs"
   },
-  "routes": [{ "pattern": "tymbal.byeblud.com", "custom_domain": true }]
+  "routes": [{ "pattern": "bruit.byeblud.com", "custom_domain": true }]
 }

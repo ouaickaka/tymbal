@@ -1,7 +1,7 @@
 /// Plays cues. On a Mac, through the system's own interface sounds, which mix them, return at once and follow the
 /// owner's alert volume. On Linux, through whichever of `pw-play`, `paplay` or `aplay` is there. Anywhere else,
 /// and wherever something goes wrong, silently: an app must not stop because a sound could not be made.
-namespace tymbal
+namespace bruit
 
 @derive(Copy)
 @repr(C)

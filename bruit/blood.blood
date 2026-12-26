@@ -4,7 +4,7 @@
 ///   closes. Blood is thicker than water, so its drops are lower and die sooner.
 /// - The heart: two thumps as its valves shut, the second shorter and higher.
 /// - Flow: the rush of blood in a vein, as an ultrasound plays it.
-namespace tymbal
+namespace bruit
 
 @derive(Copy)
 pub struct Blood {}

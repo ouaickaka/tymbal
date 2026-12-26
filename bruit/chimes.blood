@@ -1,6 +1,6 @@
-/// The other set that comes with tymbal: wood for how something ended, glass for someone wanting you, air for what
+/// The other set that comes with Bruit: wood for how something ended, glass for someone wanting you, air for what
 /// opens and closes.
-namespace tymbal
+namespace bruit
 
 /// A high C.
 const HIGH: f64 = 1046.5

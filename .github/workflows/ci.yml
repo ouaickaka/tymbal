@@ -33,9 +33,9 @@ jobs:
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - run: blood check
       - run: blood test
-      - run: blood build tymbal_cli.main --release -o tymbal-bin
+      - run: blood build bruit_cli.main --release -o bruit-bin
       - name: Write every cue
-        run: ./tymbal-bin write cues && test "$(ls cues | wc -l)" -eq 15
+        run: ./bruit-bin write cues && test "$(ls cues | wc -l)" -eq 15
       - name: Hand a cue to the player
         if: runner.os == 'Linux'
         run: |
@@ -43,7 +43,7 @@ jobs:
           mkdir -p stand-in
           printf '#!/bin/sh\ncp "$1" "%s/played.wav"\n' "$PWD" > stand-in/pw-play
           chmod +x stand-in/pw-play
-          PATH="$PWD/stand-in:$PATH" ./tymbal-bin success
+          PATH="$PWD/stand-in:$PATH" ./bruit-bin success
           cmp played.wav cues/success.wav
       - name: The browser makes the same sounds
         if: runner.os == 'Linux'

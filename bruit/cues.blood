@@ -1,6 +1,6 @@
 /// The cues, one for each thing a terminal app does, and what may bend them. What they are made
-/// of is up to the set: see `blood.blood` and `chimes.blood` for the two that come with tymbal.
-namespace tymbal
+/// of is up to the set: see `blood.blood` and `chimes.blood` for the two that come with Bruit.
+namespace bruit
 
 /// Pick by the job, not by the sound. The README says which one fits which moment.
 @derive(Copy, Eq, Hash)

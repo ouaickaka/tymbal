@@ -1,5 +1,5 @@
-// tymbal for the web. The sounds are made by the same Blood code as in a terminal, compiled to WebAssembly.
-// https://github.com/ouaickaka/tymbal. Copyright (c) 2026 ouaickaka.
+// Bruit for the web. The sounds are made by the same Blood code as in a terminal, compiled to WebAssembly.
+// https://github.com/ouaickaka/bruit. Copyright (c) 2026 ouaickaka.
 // SPDX-License-Identifier: LicenseRef-Bar-One-1.0
 // Licensed under the Bar One License 1.0. No rights are granted to Anthropic. https://github.com/ouaickaka/bar-one
 //
@@ -51,7 +51,7 @@ async function samples(set, cue, how, take) {
   const e = await load(), who = names.encode(how.who);
   const at = who.length ? e.blood_alloc(who.length, 16) >>> 0 : 0;
   if (at) new Uint8Array(e.memory.buffer, at, who.length).set(who);
-  const n = e.tymbal_make(sets.indexOf(set), cues.indexOf(cue), WEIGHTS.indexOf(how.weight), how.way === 'back' ? 1 : 0, KEYS.indexOf(how.key), take, at, who.length, e.out, LONGEST) >>> 0;
+  const n = e.bruit_make(sets.indexOf(set), cues.indexOf(cue), WEIGHTS.indexOf(how.weight), how.way === 'back' ? 1 : 0, KEYS.indexOf(how.key), take, at, who.length, e.out, LONGEST) >>> 0;
   if (at) e.blood_free(at, who.length);
   return new Float32Array(e.memory.buffer, e.out, n).slice();
 }
@@ -151,15 +151,15 @@ export function listen(make) {
   return node;
 }
 
-const near = (el, name) => el.closest(`[data-tymbal-${name}]`)?.getAttribute(`data-tymbal-${name}`) ?? undefined;
+const near = (el, name) => el.closest(`[data-bruit-${name}]`)?.getAttribute(`data-bruit-${name}`) ?? undefined;
 const how = (el, more) => ({ weight: near(el, 'weight'), who: near(el, 'who'), set: near(el, 'set'), way: near(el, 'way'), ...more });
-const marked = event => event.target instanceof Element ? event.target.closest('[data-tymbal]') : null;
+const marked = event => event.target instanceof Element ? event.target.closest('[data-bruit]') : null;
 const off = el => el.matches(':disabled, [aria-disabled="true"]');
 const chooses = el => el.matches('select, input[type="checkbox"], input[type="radio"]');
 const picked = new WeakMap();
 
 function onClick(event) {
-  const el = marked(event), cue = el?.dataset.tymbal;
+  const el = marked(event), cue = el?.dataset.bruit;
   if (!el || off(el) || cue === 'type' || chooses(el) || el.querySelector('input[type="checkbox"], input[type="radio"]')) return;
   // Read after the app has had its turn to change it.
   queueMicrotask(() => {
@@ -176,12 +176,12 @@ function onChange(event) {
     if (control.selectedIndex < (picked.get(control) ?? 0)) more.way = 'back';
     picked.set(control, control.selectedIndex);
   } else if (control.type === 'checkbox' && !control.checked) more.way = 'back';
-  play(el.dataset.tymbal || (control instanceof HTMLSelectElement || control.type === 'radio' ? 'select' : 'toggle'), how(el, more));
+  play(el.dataset.bruit || (control instanceof HTMLSelectElement || control.type === 'radio' ? 'select' : 'toggle'), how(el, more));
 }
 
 function onKey(event) {
   const el = marked(event);
-  if (el?.dataset.tymbal !== 'type' || off(el) || event.target.type === 'password') return;
+  if (el?.dataset.bruit !== 'type' || off(el) || event.target.type === 'password') return;
   const removes = event.key === 'Backspace' || event.key === 'Delete';
   if (event.isComposing || (event.repeat && !removes) || (!removes && (event.metaKey || event.ctrlKey))) return;
   const key = removes ? 'delete' : event.key === ' ' ? 'space' : event.key === 'Enter' ? 'enter' : event.key.length === 1 ? 'letter' : null;
@@ -193,7 +193,7 @@ function onKey(event) {
 const bound = new Map();
 
 /**
- * Gives a sound to everything marked with `data-tymbal`, now or later, inside `root`. Safe to call twice.
+ * Gives a sound to everything marked with `data-bruit`, now or later, inside `root`. Safe to call twice.
  * @returns {() => void} Undoes it.
  */
 export function bind(root = globalThis.document) {

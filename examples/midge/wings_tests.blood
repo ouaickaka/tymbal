@@ -4,7 +4,7 @@ fn strength(x: [f64], hz: f64, from: u64, to: u64) -> f64 {
     let a: f64 = 0.0
     let b: f64 = 0.0
     for k in from..std.num.min(to, x.len()) {
-        let (s, c) = std.f64.sin_cos(2.0 * std.f64.PI * hz * k.to_f64() / tymbal.RATE.to_f64())
+        let (s, c) = std.f64.sin_cos(2.0 * std.f64.PI * hz * k.to_f64() / bruit.RATE.to_f64())
         a += x[k] * s; b += x[k] * c
     }
     std.f64.sqrt(a * a + b * b)
@@ -19,18 +19,18 @@ fn heard(x: [f64], low: f64, high: f64, from: u64, to: u64) -> f64 {
 }
 
 test "a pair meets, and rivals part" {
-    let good = tymbal.samples(Wings {}, .Success, tymbal.How {})
+    let good = bruit.samples(Wings {}, .Success, bruit.How {})
     // His third overtone and her fourth end up in the same place.
     let her = heard(good, 460.0, 600.0, 8160, 10560)
     let him = heard(good, 640.0, 820.0, 8160, 10560)
     assert std.f64.abs(her * 4.0 - him * 3.0) < 70.0
-    let rivals = wings(.Warning, tymbal.How {}, 1.0)
+    let rivals = wings(.Warning, bruit.How {}, 1.0)
     assert rivals[0].from == rivals[1].from && rivals[0].hz - rivals[1].hz > 30.0
 }
 
 test "every cue is made, short, and does not distort" {
-    for c in tymbal.CUES { for w in [tymbal.Weight.Subtle, .Normal, .Strong] {
-        let x = tymbal.samples(Wings {}, c, tymbal.How { weight: w })
+    for c in bruit.CUES { for w in [bruit.Weight.Subtle, .Normal, .Strong] {
+        let x = bruit.samples(Wings {}, c, bruit.How { weight: w })
         assert !x.is_empty() && x.len() <= 76800
         for v in x { assert std.f64.abs(v) <= 0.81 }
     } }

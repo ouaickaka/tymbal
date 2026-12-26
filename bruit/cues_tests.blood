@@ -1,4 +1,4 @@
-namespace tymbal
+namespace bruit
 
 const WEIGHTS: [Weight; 3] = [.Subtle, .Normal, .Strong]
 const WAYS: [Way; 2] = [.Forward, .Back]

@@ -1,6 +1,6 @@
 /// Turns a description of a sound into samples. Nothing here touches the outside world, so the same
 /// description always gives the same samples.
-namespace tymbal
+namespace bruit
 
 pub const RATE: u64 = 48000
 /// No sound lasts longer, whatever its layers say.

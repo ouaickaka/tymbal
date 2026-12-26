@@ -1,9 +1,9 @@
 // The browser's sounds are the terminal's, sample for sample. Usage: node web/test.mjs FOLDER, where FOLDER
-// was filled by `tymbal write`.
+// was filled by `bruit write`.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const source = readFileSync(new URL('./tymbal.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./bruit.js', import.meta.url), 'utf8');
 const { cues, play, bind, samples } = await import('data:text/javascript;base64,' + Buffer.from(source.replace('async function samples', 'export async function samples')).toString('base64'));
 
 for (const cue of cues) {

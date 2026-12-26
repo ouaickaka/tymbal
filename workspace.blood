@@ -1,4 +1,4 @@
 Workspace {
-    members: ["tymbal", "cli", "examples/midge", "web"]
+    members: ["bruit", "cli", "examples/midge", "web"]
     toolchain: "0.0.21"
 }
