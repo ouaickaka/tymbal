@@ -80,7 +80,8 @@ h1 { margin: 0 0 2rem; line-height: 0; }
 .lead strong, .weight :checked + span { position: relative; isolation: isolate; color: #0a0a0a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding-inline: 0.4em; white-space: nowrap; }
 .lead strong::before { content: ""; position: absolute; inset: 0.02em 0; background: var(--blood); filter: url(#torn); z-index: -1; }
 .why { color: var(--soft); max-inline-size: 62ch; }
-.out { display: flex; gap: 1.5rem; margin: 0; }
+.out { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
+.out a { white-space: nowrap; }
 
 section { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3.75rem; padding-block-end: 7rem; }
 .side { color: var(--soft); }
@@ -179,6 +180,9 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
   .code { grid-template-columns: minmax(0, 1fr); }
   .copy { padding: 0 1.25rem 0.75rem; justify-items: start; }
 }
+footer { margin-block-start: 4rem; padding-block-start: 1rem; border-block-start: 1px solid var(--line); color: var(--soft); }
+footer p { margin: 0; }
+footer a { display: inline-block; padding: 0.5rem 0.25rem; margin-inline: -0.25rem; }
 </style>
 </head>
 <body>
@@ -195,7 +199,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
       <strong>fifteen cues</strong>, one for each thing an app does. <strong>drops</strong>, <strong>heartbeats</strong> and the rush of blood in a vein. <strong>no recordings</strong>: each is made when it is needed.</p>
     <p class="why">a bruit, said broo-ee, is the whoosh of blood in an artery, heard through a stethoscope.</p>
     <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up Bruit from <b>https://github.com/ouaickaka/bruit</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
-    <p class="out"><a href="https://github.com/ouaickaka/bruit">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a> <a href="https://venation.byeblud.com/">Purpura, its icons &#8599;&#xFE0E;</a></p>
+    <p class="out"><a href="https://www.npmjs.com/package/@ouaickaka/bruit">npm &#8599;&#xFE0E;</a> <a href="https://github.com/ouaickaka/bruit">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a> <a href="https://purpura.byeblud.com/">Purpura, its icons &#8599;&#xFE0E;</a></p>
     </div>
     <figure class="vessel"><button type="button" class="artery" aria-label="Into the artery. Press to hear a cue, hold to go in; on a touch screen, tap to go in and tap again to come out"><span class="by-hand">press it. then hold it down.</span><span class="by-touch">tap it to go in. tap again to come out.</span></button></figure>
   </header>
@@ -240,7 +244,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 &lt;label data-bruit="toggle"&gt;&lt;input type="checkbox"&gt; Dark mode&lt;/label&gt;
 
 &lt;script type="module"&gt;
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.1/web/bruit.js';
   bind();
 &lt;/script&gt;</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="code-4" aria-label="Copy code 4">copy</button><span class="tip" role="status"></span></span></div>
 <p>With a bundler, or for the types, install it:</p>
@@ -294,6 +298,7 @@ impl bruit.Sounds for Hum {
 <p>Third-party material remains subject to its own license terms: see <code>THIRD-PARTY-NOTICES.md</code> for Blood's code, compiled into <code>web/bruit.js</code> and into programs built from this.</p></div></section>
 
   </main>
+  <footer><p>Made by <a href="https://kaka.sh/">kaka</a> &middot; <a href="https://byeblud.com/">byeblud.com</a></p></footer>
 </div>
 <script type="module">
 const bruit = (() => {

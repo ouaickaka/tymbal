@@ -59,7 +59,7 @@ It plays on macOS and Linux. On Windows it is silent.
 
    ```html
    <script type="module">
-     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js';
+     import { bind } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.1/web/bruit.js';
      bind();
    </script>
    ```
@@ -70,7 +70,7 @@ It plays on macOS and Linux. On Windows it is silent.
 
    ```js
    let play = () => {};
-   import('https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js').then(t => { play = t.play; t.bind(); }, () => {});
+   import('https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.1/web/bruit.js').then(t => { play = t.play; t.bind(); }, () => {});
    ```
 
 2. Mark what should make a sound. `bind()` also covers what is added later, so call it once. In React: `useEffect(() => bind(), [])`, in a client component if the framework has them. Vue: `onMounted`. Svelte: `onMount(() => bind())`.

@@ -2,7 +2,7 @@
 
 [![Bruit: an artery drawn in red characters, blood moving through it](docs/media/bruit.png)](https://bruit.byeblud.com/)
 
-**[Hear every sound](https://bruit.byeblud.com/)**
+**[Hear every sound](https://bruit.byeblud.com/)** · [npm](https://www.npmjs.com/package/@ouaickaka/bruit)
 
 Interface sounds for terminal apps and websites, written in [Blood](https://blood-lang.org). Fifteen cues, one for each thing an app does. Each is made by the program when it is needed: no recordings, no dependencies.
 
@@ -53,7 +53,7 @@ The same code, compiled to WebAssembly: one file, 31 KB compressed, and the soun
 <label data-bruit="toggle"><input type="checkbox"> Dark mode</label>
 
 <script type="module">
-  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.0/web/bruit.js';
+  import { bind, play } from 'https://cdn.jsdelivr.net/gh/ouaickaka/bruit@v0.5.1/web/bruit.js';
   bind();
 </script>
 ```
@@ -235,6 +235,10 @@ blood build bruit_cli.main --release -o bruit-bin
 The idea of one cue per interface job, and much of the advice on when to play one, comes from [cuelume](https://github.com/danielwh2/cuelume), which does this for the web. The sounds and code here are our own.
 
 The docs page is set in [Blood Mono](https://github.com/robinbraemer/blood-mono) by Robin Brämer, under the SIL Open Font License.
+
+## More
+
+More from kaka: [Purpura](https://purpura.byeblud.com/), [byeblud.com](https://byeblud.com/) and [kaka.sh](https://kaka.sh/).
 
 ## License
 

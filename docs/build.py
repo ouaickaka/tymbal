@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BLOOD = os.environ.get("BLOOD", str(Path.home() / ".local/blood/blood"))
 BARS, SPAN = 44, 1.1
-# The pictures beside each moment, from Purpura: https://github.com/ouaickaka/venation. Kept in docs/icons.
+# The pictures beside each moment, from Purpura: https://github.com/ouaickaka/purpura. Kept in docs/icons.
 ICONS = {
     "A message or command is sent": "send", "A key is typed": "quill", "The choice in a list or menu moves": "play", "A completion is accepted": "plus",
     "A setting is switched on or off": "settings", "A menu, panel or palette opens or closes": "book", "A dialog opens or closes": "chat", "Something is deleted": "trash",
