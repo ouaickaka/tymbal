@@ -8,6 +8,8 @@ Interface sounds for terminal apps and websites, written in [Blood](https://bloo
 
 A bruit (said "broo-ee") is the whooshing sound blood makes in an artery, heard through a stethoscope.
 
+Bruit was called tymbal until 0.4.0.
+
 ## With an agent
 
 Paste this to it:
