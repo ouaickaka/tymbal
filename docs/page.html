@@ -54,22 +54,24 @@ nav a { color: var(--soft); display: block; padding-block: 0.25rem; }
 nav a:hover { color: var(--ink); }
 
 header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); column-gap: 1rem; align-items: center; padding-block: 1.5rem 5rem; }
-.artery { inline-size: 100%; aspect-ratio: 720 / 512; display: block; }
-.artery canvas { inline-size: 100%; block-size: 100%; display: block; }
+.deep { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 0; }
+.shell { position: relative; z-index: 1; }
+.artery { display: flex; align-items: flex-end; justify-content: center; inline-size: 100%; block-size: 28rem; padding: 0; color: var(--soft); }
+.artery:hover { color: var(--ink); }
+.artery span { padding: 0.5rem 1rem; }
+.artery .by-touch { display: none; }
+@media (pointer: coarse) { .artery .by-touch { display: inline; } .artery .by-hand { display: none; } }
 .words { position: relative; }
 .vessel { margin: 0; }
-.vessel figcaption { text-align: center; color: var(--soft); margin-block-start: 0.5rem; }
-.artery { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.stage { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.7s; }
-.swarm { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.artery { touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.swarm { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
 .swarm svg { display: block; }
 .swarm span { position: absolute; inset: 0 auto auto 0; white-space: pre; will-change: transform; line-height: 1; }
-.singing .stage { opacity: 1; transition-duration: 0.2s; }
-.singing { user-select: none; -webkit-user-select: none; }
+.singing .deep { z-index: 2; }
+.through .shell { visibility: hidden; }
+.singing { user-select: none; -webkit-user-select: none; cursor: none; }
 .away { opacity: 0 !important; }
-.cue.lit { background: #3a0c14; }
 .cue { transition: background 0.35s; }
-.cue.lit { transition-duration: 0s; }
 h1 { margin: 0 0 2rem; line-height: 0; }
 .mark { block-size: 3.25rem; inline-size: auto; max-inline-size: 100%; fill: var(--blood); overflow: visible; }
 .lead { max-inline-size: 60ch; }
@@ -167,7 +169,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
   .shell { padding-inline: max(1rem, env(safe-area-inset-left)); }
   nav ul { justify-content: flex-start; column-gap: 1.125rem; }
   header { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; padding-block: 1.5rem 4rem; }
-  .artery { max-inline-size: 28rem; margin-inline: auto; }
+  .artery { block-size: 17rem; }
   section { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; padding-block-end: 5rem; }
   .cues { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
   .cue { padding: 0.875rem; }
@@ -178,7 +180,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 </head>
 <body>
 <svg class="defs" aria-hidden="true"><filter id="torn" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.09 0.14" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<canvas class="stage" aria-hidden="true"></canvas>
+<canvas class="deep" aria-hidden="true"></canvas>
 <div class="swarm" aria-hidden="true"></div>
 <div class="shell">
   <nav aria-label="On this page"><ul><!--NAV--></ul></nav>
@@ -192,11 +194,11 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up Bruit from <b>https://github.com/ouaickaka/bruit</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
     <p class="out"><a href="https://github.com/ouaickaka/bruit">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a> <a href="https://venation.byeblud.com/">Purpura, its icons &#8599;&#xFE0E;</a></p>
     </div>
-    <figure class="vessel"><button type="button" class="artery" aria-label="An artery. Press it to hear a cue, or hold it down to hear it sing"><canvas aria-hidden="true"></canvas></button><figcaption>press it. then hold it down.</figcaption></figure>
+    <figure class="vessel"><button type="button" class="artery" aria-label="Into the artery. Press to hear a cue, hold to go in; on a touch screen, tap to go in and tap again to come out"><span class="by-hand">press it. then hold it down.</span><span class="by-touch">tap it to go in. tap again to come out.</span></button></figure>
   </header>
   <main>
     <section id="hear-them">
-      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p><p>the artery sings with whatever is chosen here. hold it again after you change something.</p></div>
+      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p><p>the artery sings with whatever is chosen here. go in again after you change something.</p></div>
       <div class="main">
         <div class="bends">
           <fieldset class="weight" data-bruit="select" data-bruit-weight="subtle" aria-label="Which set">
@@ -221,14 +223,13 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 <script type="module">
 <!--ENGINE-->
 
-let ear;
 const trouble = document.getElementById('trouble');
 
-/** Plays a cue, and lets the artery hear it. */
-async function sing(cue, how) {
-  ear ??= bruit.listen(context => { const a = context.createAnalyser(); a.fftSize = 1024; return a; });
-  trouble.textContent = ear ? '' : 'This browser cannot play sound.';
-  if (await bruit.play(cue, how)) wake();
+/** Plays a cue, to be heard on a phone that is on silent too. */
+function sing(cue, how) {
+  trouble.textContent = window.AudioContext || window.webkitAudioContext ? '' : 'This browser cannot play sound.';
+  track.session(3);
+  bruit.play(cue, how);
 }
 const bruitSet = () => document.querySelector('[name=set]:checked').value;
 // Before the page's own sounds, so choosing a set is heard in that set.
@@ -274,384 +275,7 @@ else document.addEventListener('click', e => {
   if (b) copy(b, document.getElementById(b.getAttribute('commandfor')));
 });
 
-// The artery. Each character of a grid knows how far along the vessel it is and how far off the middle, so the blood
-// can be moved through it and whatever is playing can swell it, from the cut end out to the branches.
-const canvas = document.querySelector('.artery canvas');
-const WIDE = 720, TALL = 512, COLS = 144, ROWS = 64;
-const MARKS = " .:-=+*oa#%@";
-let cells = [], atlas, tile, still;
-
-/** The vessel as curves: from, two pulls, to, how thick at each end, and how far from the cut it begins. */
-const TRUNK = [[62, 290], [170, 300], [230, 250], [350, 248]];
-const UPPER = [[350, 248], [470, 248], [520, 116], [730, 96]];
-const LOWER = [[350, 248], [472, 248], [530, 392], [730, 414]];
-const along = (c, t) => [0, 1].map(i => (1 - t) ** 3 * c[0][i] + 3 * (1 - t) ** 2 * t * c[1][i] + 3 * (1 - t) * t * t * c[2][i] + t ** 3 * c[3][i]);
-const VESSEL = [[TRUNK, 112, 84, 0], [UPPER, 66, 44, 290], [LOWER, 66, 44, 290]];
-
-function measure() {
-  const pieces = [];
-  for (const [curve, wide, thin, from] of VESSEL) {
-    let a = curve[0], s = from;
-    for (let n = 1; n <= 24; n++) {
-      const b = along(curve, n / 24), long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      pieces.push({ a, b, s, long, r: wide + (thin - wide) * n / 24 });
-      a = b; s += long;
-    }
-  }
-  const dx = WIDE / COLS, dy = TALL / ROWS, [ex, ey] = TRUNK[0], R = VESSEL[0][1];
-  cells = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const x = (c + 0.5) * dx, y = (r + 0.5) * dy;
-    let best = null;
-    for (const p of pieces) {
-      const vx = p.b[0] - p.a[0], vy = p.b[1] - p.a[1], t = Math.max(0, Math.min(1, ((x - p.a[0]) * vx + (y - p.a[1]) * vy) / (p.long * p.long)));
-      const far = Math.hypot(x - p.a[0] - vx * t, y - p.a[1] - vy * t) / p.r;
-      // Which side of the middle, the upper side being negative.
-      if (far < 1.35 && (!best || far < best.far)) best = { far, n: far * Math.sign(vx * (y - p.a[1]) - vy * (x - p.a[0])), s: p.s + p.long * t, r: p.r };
-    }
-    // The cut end, seen a little from the side: a ring of wall around the opening.
-    const mouth = Math.hypot((x - ex) / (R * 0.46), (y - ey) / R);
-    if (mouth < 1) cells.push({ c, r, far: mouth, n: (y - ey) / R, s: (x - ex) * 0.5, thick: R, mouth: true });
-    else if (best && x > ex) cells.push({ c, r, far: best.far, n: best.n, s: best.s, thick: best.r, mouth: false });
-  }
-}
-
-/** How brightly a character is lit: the wall, the plasma, or a blood cell on its way. `swell` widens the vessel. */
-const LANES = [[-0.4, 0], [0.04, 58], [0.42, 27]], EVERY = 104;
-function lit(k, flow, swell) {
-  const far = k.mouth ? k.far : k.far / swell;
-  if (far > 1) return 0;
-  // The opening: a thick rim, lit from above, and dark inside.
-  if (k.mouth && far > 0.68) return far > 0.92 ? 0.62 : 1.12 - 0.16 * (k.n + 1);
-  if (far > 0.72) return (k.n < 0 ? 0.6 : 0.4) - 0.3 * (far - 0.86);
-  const n = k.mouth ? k.n : k.n / swell, small = k.thick < 56;
-  for (const [lane, ahead] of LANES) {
-    const at = (((k.s - flow + ahead) % EVERY) + EVERY) % EVERY - EVERY / 2;
-    const d = Math.hypot(at / (small ? 22 : 30), (n - (small ? 0 : lane)) * k.thick / (small ? 22 : 24));
-    // A red cell is a dish: thinner in the middle.
-    if (d < 1) return d > 0.45 ? 0.82 : 0.5;
-    if (small) break;
-  }
-  return k.mouth ? 0 : 0.1;
-}
-
-const LEVELS = 24;
-function size() {
-  const scale = Math.min(devicePixelRatio || 1, 2), box = canvas.getBoundingClientRect();
-  if (box.width < 1 || box.height < 1) return false;
-  canvas.width = Math.round(box.width * scale); canvas.height = Math.round(box.height * scale);
-  tile = { w: canvas.width / COLS, h: canvas.height / ROWS };
-  const w = Math.ceil(tile.w * 1.6), h = Math.ceil(tile.h * 1.3);
-  atlas = new OffscreenCanvas(w * MARKS.length, h * LEVELS); atlas.w = w; atlas.h = h;
-  const g = atlas.getContext('2d');
-  g.font = `700 ${tile.h * 1.02}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let l = 0; l < LEVELS; l++) {
-    const t = l / (LEVELS - 1);
-    // Dried blood, fresh blood, and the light on it.
-    const [a, b, k] = t < 0.55 ? [[74, 8, 20], [218, 34, 60], t / 0.55] : [[218, 34, 60], [255, 214, 204], (t - 0.55) / 0.45];
-    g.fillStyle = `rgb(${a.map((v, i) => v + (b[i] - v) * k)})`;
-    [...MARKS].forEach((m, i) => g.fillText(m, (i + 0.5) * w, (l + 0.5) * h));
-  }
-  still = new OffscreenCanvas(canvas.width, canvas.height);
-  const wall = still.getContext('2d');
-  for (const k of cells) if (!inside(k)) { const light = lit(k, 0, 1); if (light) stamp(wall, k, Math.min(1, light * 0.88)); }
-  return true;
-}
-
-const past = new Float32Array(48);
-let level = 0, running = false, quietSince = 0;
-let beating = 0, flow = 0, moved = 0, seen = true, drifting = 0;
-const wave = new Float32Array(1024), calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-function stamp(g, k, light) {
-  const mark = Math.min(MARKS.length - 1, Math.round(light ** 0.75 * (MARKS.length - 1)));
-  const tone = Math.min(LEVELS - 1, Math.round(light * (LEVELS - 1)));
-  g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2, (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
-}
-const inside = k => k.far <= (k.mouth ? 0.68 : 0.72);
-/** At rest only the blood moves, so the wall is drawn once and kept. */
-const atRest = () => !beating && level < 0.004 && !past.some(v => v > 0.004);
-
-function paint(now = performance.now()) {
-  if (!atlas || !seen || document.hidden) return;
-  if (!calm.matches) flow += Math.min(0.1, (now - moved) / 1000 || 0) * (34 + level * 320);
-  moved = now;
-  const g = canvas.getContext('2d');
-  g.clearRect(0, 0, canvas.width, canvas.height);
-  if (atRest()) {
-    g.drawImage(still, 0, 0);
-    for (const k of cells) if (inside(k)) stamp(g, k, lit(k, flow, 1));
-    return;
-  }
-  for (const k of cells) {
-    // What is heard starts at the cut and runs out along the branches, swelling the wall as it goes.
-    const heard = past[Math.max(0, Math.min(47, Math.floor(k.s / 16)))];
-    const light = lit(k, flow, 1 + heard * 0.32 + beating * 0.07 * Math.sin(now * 0.012 - k.s * 0.025));
-    if (light) stamp(g, k, Math.min(1, light * (0.88 + heard * 0.9) + (calm.matches ? level * 0.3 : 0)));
-  }
-}
-
-/** Keeps the blood moving while nothing is playing, a few times a second and only where it can be seen. */
-function drift() {
-  clearTimeout(drifting); drifting = 0;
-  if (running || !seen || document.hidden || calm.matches) return;
-  paint();
-  drifting = setTimeout(drift, 125);
-}
-
-function frame(now) {
-  ear.getFloatTimeDomainData(wave);
-  let sum = 0; for (const v of wave) sum += v * v;
-  const loud = Math.min(1, Math.sqrt(sum / wave.length) * 9);
-  level = Math.max(loud, level * 0.86);
-  if (calm.matches) past.fill(0); else { past.copyWithin(1, 0); past[0] = level; }
-  // Thirty pictures a second are enough for blood, and half the work.
-  if (now - moved > 30) paint(now);
-  if (beating || loud > 0.002 || level > 0.004 || past.some(v => v > 0.004)) quietSince = now;
-  if (now - quietSince < 400) requestAnimationFrame(frame); else { running = false; level = 0; past.fill(0); paint(); drift(); }
-}
-function wake() { if (running) return; running = true; clearTimeout(drifting); moved = quietSince = performance.now(); requestAnimationFrame(frame); }
-
-measure();
-new ResizeObserver(() => { if (size()) { paint(); drift(); } }).observe(canvas);
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; drift(); }).observe(canvas);
-document.addEventListener('visibilitychange', drift);
-calm.addEventListener('change', () => { paint(); drift(); });
-const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
-let song = 0;
-const artery = document.querySelector('.artery');
-
-// Held down, the artery sings: a piece made of the cues themselves, sixteen steps to a bar. The page plays along.
-// What is chosen under "Hear them" decides which piece, how much of it, and which way round.
-const stage = document.querySelector('.stage'), swarm = document.querySelector('.swarm');
-const cards = new Map([...document.querySelectorAll('[data-cue]')].map(c => [c.dataset.cue, c]));
-const NAMES = ['fabre', 'treat', 'bates', 'wallace', 'merian', 'ross'];
-
-/** Each set has its own piece. `on` adds a cue; `w` is 0 for subtle, 1, or 2 for strong. Something joins every bar. */
-const PIECES = {
-  // A heart, and what drips to it.
-  blood: { bpm: 112, play(bar, step, w, on) {
-    if (w === 0) {
-      if (step === 0) on('tap', 0.9, { beat: 2 });
-      if (step === 3) on('close', 0.6, { beat: 1 });
-    } else {
-      if (step % 8 === 0 || (w === 2 && step % 4 === 0) || (bar > 4 && step === 10)) on('tap', 0.95, { weight: 'strong', beat: 2 });
-      if (step % 8 === 4) on('close', 0.7, { weight: 'strong', beat: 1 });
-    }
-    if (w && bar > 0 && step % 4 === 2) on('type', 0.7);
-    if (w && bar > 2 && step % 2 === 1) on('type', 0.35, { key: step % 4 === 1 ? 'space' : 'letter' });
-    if (bar > 1 && step % 2 === 0 && [0, 2, 3, 5, 6][(step / 2 + bar * 3) % 8 % 5] % (3 - w) === 0) on('ready', 0.55, { weight: 'subtle', who: NAMES[(step / 2 + bar) % 6] });
-    if (w && bar > 3 && [3, 6, 11, 14].includes(step)) on('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
-    if (bar > 2 && bar % 2 === 1 && step === 12) on('navigate', 0.7);
-    if (bar > 3 && bar % 4 === 0 && step === 0) on('success', 0.6);
-    if (w === 2 && bar > 3 && bar % 2 === 1 && step === 14) on('error', 0.6);
-    if (bar > 5 && bar % 2 === 0 && step === 0) on('attention', 0.5);
-  } },
-  // A music box that winds itself up.
-  chimes: { bpm: 88, play(bar, step, w, on) {
-    if (step === 0) on('loading', 0.8, { beat: 2 });
-    if (step % 8 === 4) on('tap', 0.7, { beat: 1 });
-    const every = [4, 2, 1][w];
-    if (step % every === 0 && (bar + step) % 5 !== 4) on('ready', step % 4 ? 0.4 : 0.65, { weight: 'subtle', who: NAMES[(step / every * 2 + bar * 3) % 6] });
-    if (bar > 1 && step === 8) on('toggle', 0.5, { way: bar % 2 ? 'back' : 'forward' });
-    if (bar > 1 && bar % 2 === 0 && step === 0) on('success', 0.75);
-    if (w && bar > 2 && step % 4 === 2) on('select', 0.45, { way: step > 8 ? 'back' : 'forward' });
-    if (bar > 3 && bar % 4 === 3 && step === 0) on('join', 0.7);
-    if (w === 2 && bar > 3 && step % 8 === 0) on('close', 0.6, { weight: 'strong', beat: 1 });
-    if (bar > 4 && bar % 4 === 1 && step === 0) on('all-done', 0.6);
-  } },
-  // A swarm on a warm evening: a hum underneath, calls and answers over it, and fly-pasts.
-  midge: { bpm: 132, play(bar, step, w, on) {
-    if (step % 8 === 0) on('loading', 0.75, { beat: 2 });
-    if (step === 4 || (w && step === 12)) on('close', 0.55, { beat: 1 });
-    if (bar > 0 && [0, 6, 10].slice(0, w + 1).includes(step)) on('ready', 0.6, { who: NAMES[(bar * 2 + step / 2) % 6] });
-    if (w && bar > 1 && step % 4 === 3) on('select', 0.6, { way: step > 8 ? 'back' : 'forward' });
-    if (w === 2 && bar > 1 && step % 2 === 1) on('type', 0.5, { key: step % 4 === 1 ? 'enter' : 'letter' });
-    if (bar > 1 && step === 14) on('navigate', 0.8, { way: bar % 2 ? 'back' : 'forward' });
-    if (bar > 2 && bar % 2 === 1 && step === 8) on('success', 0.7);
-    if (bar > 3 && bar % 4 === 2 && step === 0) on('warning', 0.5);
-    if (bar > 3 && bar % 4 === 0 && step === 0) on('all-done', 0.8);
-  } },
-};
-
-/** What is played on a step, some bars in. */
-function score(bar, step) {
-  const { set, weight, back } = held, out = [];
-  const on = (cue, volume, how = {}) => out.push([cue, { set, weight: ['subtle', 'normal', 'strong'][weight], ...how, volume, way: back ? (how.way === 'back' ? 'forward' : 'back') : how.way }]);
-  PIECES[set].play(bar, back ? 15 - step : step, weight, on);
-  return out;
-}
-
-let held = null;
-const middle = () => { const r = artery.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.47]; };
-
-/** The words on the screen, as copies that can fly. The page itself is only hidden, never changed. */
-function lift() {
-  const words = [], [mx, my] = middle();
-  const add = (copy, r) => {
-    copy.style.transform = `translate(${r.x}px,${r.y}px)`;
-    words.push({ copy, x: r.x, y: r.y, w: r.width, h: r.height, far: Math.hypot(r.x - mx, r.y - my), turn: Math.random() * 6.28, speed: 0.5 + Math.random() * 0.7, wide: 0.75 + Math.random() * 0.75, tilt: Math.random() - 0.5, out: 0 });
-  };
-  for (const block of document.querySelectorAll('nav a, .lead, .why, .out a, .vessel figcaption, .side h2, .side p, .main > p, .weight span, .back, tbody th, tbody td')) {
-    const box = block.getBoundingClientRect();
-    if (box.bottom < 0 || box.top > innerHeight || !box.width) continue;
-    const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), range = document.createRange();
-    for (let node; (node = walk.nextNode());) for (const m of node.data.matchAll(/\S+/g)) {
-      if (words.length > 220) break;
-      range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
-      const r = range.getBoundingClientRect(), look = getComputedStyle(node.parentElement);
-      if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
-      const copy = document.createElement('span'), stamped = node.parentElement.closest('strong');
-      copy.textContent = m[0];
-      copy.style.cssText = `font:${look.font};letter-spacing:${look.letterSpacing};text-transform:${look.textTransform};color:${look.color};${stamped ? 'background:var(--blood);padding:.2em .3em;margin:-.2em -.3em;' : ''}`;
-      add(copy, r);
-    }
-    for (const icon of block.querySelectorAll('svg')) {
-      const copy = document.createElement('span');
-      copy.style.color = getComputedStyle(icon).color;
-      copy.append(icon.cloneNode(true));
-      add(copy, icon.getBoundingClientRect());
-    }
-    block.classList.add('away');
-    held.blocks.push(block);
-  }
-  swarm.append(...words.map(w => w.copy));
-  const most = Math.max(...words.map(w => w.far), 1);
-  for (const w of words) w.wait = w.far / most * 7000 + Math.random() * 900;
-  held.words = words; held.lifted = performance.now();
-}
-
-function begin() {
-  if (held) return;
-  const now = performance.now(), set = bruitSet();
-  const weight = ['subtle', 'normal', 'strong'].indexOf(document.querySelector('[name=weight]:checked').value);
-  const back = document.getElementById('back').checked, pace = [0.82, 1, 1.12][weight];
-  held = { set, weight, back, step_ms: 60000 / (PIECES[set].bpm * pace) / 4, wild: [0.45, 1, 1.7][weight], start: now + 140, step: 0, hits: [], rings: [], rain: [], words: [], blocks: [], last: now, over: 0, scroll: scrollY };
-  document.documentElement.classList.add('singing');
-  const scale = Math.min(devicePixelRatio || 1, 2);
-  stage.width = innerWidth * scale; stage.height = innerHeight * scale; stage.scale = scale;
-  // Listening has to be set up from the press itself.
-  ear ??= bruit.listen(context => { const a = context.createAnalyser(); a.fftSize = 1024; return a; });
-  held.timer = setInterval(ahead, 50); ahead();
-  if (ear) wake();
-  requestAnimationFrame(show);
-}
-
-/** Hands over what is due in the next fifth of a second, so the beat does not depend on the page keeping up. */
-function ahead() {
-  const now = performance.now();
-  for (let at; (at = held.start + held.step * held.step_ms) < now + 200; held.step++) {
-    for (const [cue, how] of score(Math.floor(held.step / 16), held.step % 16)) {
-      bruit.play(cue, { ...how, after: Math.max(0.001, (at - now) / 1000) });
-      held.hits.push({ at, cue, beat: how.beat });
-    }
-  }
-}
-
-function end() {
-  if (!held || held.over) return;
-  clearInterval(held.timer);
-  held.over = performance.now();
-  held.hits = [];
-  document.documentElement.classList.remove('singing');
-  bruit.play('all-done', { volume: 0.8, set: held.set, after: 0.01 });
-}
-
-function finish() {
-  for (const b of held.blocks) b.classList.remove('away');
-  swarm.replaceChildren();
-  stage.getContext('2d').clearRect(0, 0, stage.width, stage.height);
-  artery.style.transform = '';
-  beating = 0; held = null;
-}
-
-function show(now) {
-  if (!held) return;
-  const passed = Math.min(50, now - held.last) / 1000, bars = Math.max(0, now - held.start) / held.step_ms / 16;
-  held.last = now;
-  const heat = held.over ? 0 : Math.min(1, bars / 6), still = calm.matches;
-  beating = still ? 0 : held.over ? Math.max(0, beating - passed * 2) : (0.25 + heat * 0.75) * Math.min(1.3, held.wild);
-  while (held.hits.length && held.hits[0].at <= now) {
-    const { cue, beat } = held.hits.shift(), card = cards.get(cue);
-    card.classList.add('lit'); setTimeout(() => card.classList.remove('lit'), 70);
-    if (!still && beat) held.rings.push({ born: now, close: beat === 1 });
-  }
-  if (!still) draw(now, passed, heat);
-  if (!still && !held.over && !held.lifted && bars > 2.5) lift();
-  if (held.lifted) fly(now, passed, heat);
-  if (held.over && now - held.over > (held.lifted ? 1150 : 700)) finish(); else requestAnimationFrame(show);
-}
-
-function draw(now, passed, heat) {
-  const g = stage.getContext('2d'), k = stage.scale, [x, y] = middle(), reach = Math.hypot(innerWidth, innerHeight);
-  g.setTransform(k, 0, 0, k, 0, 0);
-  g.clearRect(0, 0, innerWidth, innerHeight);
-  const glow = g.createRadialGradient(x, y, 40, x, y, reach * (0.35 + heat * 0.5));
-  glow.addColorStop(0, `rgb(150 12 34 / ${0.10 + heat * 0.22 + level * 0.12})`); glow.addColorStop(1, 'rgb(60 4 14 / 0)');
-  g.fillStyle = glow; g.fillRect(0, 0, innerWidth, innerHeight);
-  // One ring a beat, dotted like the vessel.
-  held.rings = held.rings.filter(r => now - r.born < 2600);
-  for (const r of held.rings) {
-    const t = (now - r.born) / 2600, spread = held.back ? (1 - t) ** 1.7 : 1 - (1 - t) ** 1.7, size = 60 + spread * reach * 0.95;
-    // Backwards they come from everywhere and close on the vessel.
-    const seen = held.back ? Math.min(1, t * 2.5) * (1 - t) ** 0.4 * 0.8 : (1 - t) ** 1.6;
-    g.strokeStyle = `rgb(240 58 84 / ${seen * (r.close ? 0.45 : 0.85)})`;
-    g.lineWidth = r.close ? 1.2 : 2; g.setLineDash(r.close ? [1.5, 9] : [2, 5]);
-    for (let n = 0; n < (r.close ? 1 : 3); n++) { g.beginPath(); g.ellipse(x, y, Math.max(1, size - n * 9), Math.max(1, size - n * 9) * 0.92, n * 0.02, 0, 7); g.stroke(); }
-  }
-  g.setLineDash([]);
-  // Then it rains.
-  const wanted = heat > 0.22 && !held.over ? (heat - 0.22) * 260 * held.wild : 0;
-  while (held.rain.length < wanted) held.rain.push({ x: Math.random() * innerWidth * 1.2, y: -Math.random() * innerHeight, v: 420 + Math.random() * 620, l: 8 + Math.random() * 26 });
-  const lean = -0.22 * heat;
-  g.lineCap = 'round';
-  for (const d of held.rain) {
-    // The way it falls. Backwards, it goes home.
-    const way = held.back ? -1 : 1;
-    d.y += d.v * passed; d.x += d.v * lean * passed;
-    if (d.y > innerHeight + 30) { if (held.rain.length <= wanted) { d.y = -30; d.x = Math.random() * innerWidth * 1.2; } else d.gone = true; }
-    g.strokeStyle = `rgb(218 34 60 / ${0.25 + d.v / 2200})`; g.lineWidth = d.v / 620;
-    const y0 = way > 0 ? d.y : innerHeight - d.y;
-    g.beginPath(); g.moveTo(d.x, y0); g.lineTo(d.x - d.l * lean, y0 - d.l * way); g.stroke();
-    g.fillStyle = '#ffd6cc'; g.fillRect(d.x - 0.7, y0 - 1, 1.6, 2.6);
-  }
-  held.rain = held.rain.filter(d => !d.gone);
-  artery.style.transform = `scale(${1 + level * 0.035 * (0.4 + heat)})`;
-}
-
-/** Each word leaves in its turn, joins the others around the artery, and flies home when it is let go. */
-function fly(now, passed, heat) {
-  const [mx, my] = middle(), near = Math.min(innerWidth, 900) * 0.33, slid = held.scroll - scrollY;
-  const home = held.over ? Math.min(1, (now - held.over) / 1000) : 0;
-  if (held.over && held.from === undefined) { held.from = true; for (const w of held.words) w.back = w.out; }
-  for (const w of held.words) {
-    if (!held.over) w.out = Math.min(1, Math.max(0, (now - held.lifted - w.wait) / 2400));
-    else w.out = w.back * (1 - home) ** 3;
-    const p = w.out * w.out * (3 - 2 * w.out);
-    w.turn += passed * w.speed * (0.9 + heat * 1.1 + level * 1.5) * (held.back ? -1 : 1) * (0.55 + held.wild * 0.45);
-    const size = near * w.wide * (1 + level * 0.25);
-    const ox = mx + Math.cos(w.turn) * size * 1.25 - w.w / 2, oy = my + Math.sin(w.turn) * size * 0.8 + Math.sin(w.turn * 2.7) * 18 - w.h / 2;
-    // On edge just before it goes.
-    const shake = !held.over && p === 0 ? Math.sin(now * 0.05 + w.tilt * 50) * Math.max(0, 1 - (w.wait - (now - held.lifted)) / 2500) * 1.6 : 0;
-    const x = w.x + (ox - w.x) * p + shake, y = w.y + slid + (oy - w.y - slid) * p;
-    w.copy.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${((Math.sin(w.turn * 1.3) * 0.35 + w.tilt * 0.5) * p).toFixed(3)}rad) scale(${(1 + Math.sin(w.turn) * 0.22 * p).toFixed(3)})`;
-  }
-}
-
-// A press is one cue. Held for longer, it sings until it is let go.
-let waiting = 0, sang = false;
-const press = () => { sang = false; clearTimeout(waiting); waiting = setTimeout(() => { sang = true; begin(); }, 320); };
-const release = () => { clearTimeout(waiting); waiting = 0; end(); };
-artery.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) { press(); artery.setPointerCapture(e.pointerId); } });
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) artery.addEventListener(type, release);
-artery.addEventListener('contextmenu', e => e.preventDefault());
-artery.addEventListener('click', () => { if (sang) sang = false; else sing(songs[song++ % songs.length]); });
-const plays = e => !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' ? !e.target.closest?.('input, textarea, select, pre, [role="region"]') : e.key === ' ' && e.target === artery);
-addEventListener('keydown', e => { if (!plays(e)) return; if (e.key === 'ArrowRight' || e.repeat) e.preventDefault(); if (!e.repeat) press(); });
-addEventListener('keyup', e => { if (e.key === 'ArrowRight' || e.key === ' ') release(); });
-addEventListener('blur', release);
-document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
-addEventListener('resize', release);
+<!--JOURNEY-->
 </script>
 </body>
 </html>

@@ -51,7 +51,8 @@ def engine():
     text = (ROOT / "web/bruit.js").read_text()
     names = re.findall(r"^export (?:async )?(?:function|const) (\w+)", text, re.M)
     text = re.sub(r"^export ", "", text, flags=re.M)
-    return "const bruit = (() => {\n" + text + "\nreturn { " + ", ".join(names) + " };\n})();"
+    # The page also asks the engine for the samples themselves, to place and muffle them on the journey.
+    return "const bruit = (() => {\n" + text + "\nreturn { " + ", ".join(names + ["samples"]) + " };\n})();"
 
 
 def inline(t):
@@ -153,7 +154,7 @@ def main():
         body += f'<section id="{slug(s)}"><div class="side"><h2>{html.escape(s)}</h2>{side}</div><div class="main">{rest}</div></section>\n'
     nav = "".join(f'<li><a href="#{slug(s)}">{html.escape(s)}</a></li>' for s in ["With an agent", "On the web", "Which cue?", "Your own sounds"])
     page = (ROOT / "docs/page.html").read_text()
-    for mark, value in {"NAV": nav, "CUES": "".join(card(c) for c in all_cues), "BODY": body, "ENGINE": engine()}.items():
+    for mark, value in {"NAV": nav, "CUES": "".join(card(c) for c in all_cues), "BODY": body, "ENGINE": engine(), "JOURNEY": "".join((ROOT / f"docs/{f}.js").read_text() for f in ("deep", "score", "going"))}.items():
         page = page.replace(f"<!--{mark}-->", value)
     (ROOT / "docs/index.html").write_text(page)
     print(f"docs/index.html, {len(page) // 1024} KB")
