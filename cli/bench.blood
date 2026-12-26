@@ -1,0 +1,7 @@
+namespace bruit_cli
+
+/// Making the longest cue.
+pub fn bench_all_done(mut b: std.perf.Bencher) -> u64 { let n: u64 = 0; while b.step() { n = n.wrapping_add(bruit.samples(bruit.Blood {}, .AllDone, bruit.How {}).len()) }; n }
+
+/// Making one key stroke.
+pub fn bench_type(mut b: std.perf.Bencher) -> u64 { let n: u64 = 0; while b.step() { n = n.wrapping_add(bruit.samples(bruit.Blood {}, .Type, bruit.How {}).len()) }; n }

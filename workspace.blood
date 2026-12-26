@@ -1,0 +1,4 @@
+Workspace {
+    members: ["bruit", "cli", "examples/midge"]
+    toolchain: "0.0.21"
+}

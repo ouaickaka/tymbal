@@ -1,0 +1,106 @@
+/// The cues, one for each thing a terminal app does, and what may bend them. What they are made
+/// of is up to the set: see `blood.blood` and `chimes.blood` for the two that come with Bruit.
+namespace bruit
+
+/// Pick by the job, not by the sound. The README says which one fits which moment.
+@derive(Copy, Eq, Hash)
+pub enum Cue { Tap, Type, Select, Toggle, Open, Close, Navigate, Loading, Success, Ready, Attention, Warning, Error, Join, AllDone }
+
+pub const CUES: [Cue; 15] = [.Tap, .Type, .Select, .Toggle, .Open, .Close, .Navigate, .Loading, .Success, .Ready, .Attention, .Warning, .Error, .Join, .AllDone]
+
+/// A set of sounds. An app can bring its own; every set has the same cues, and they mean the same.
+pub trait Sounds {
+    /// A short name for file names, its own for every set.
+    fn name(s: Self) -> str
+    /// What a cue is made of. `drift` is a small change of pitch, 1 for none, for cues heard so often that they
+    /// must not sound like a machine.
+    fn layers(s: Self, c: Cue, how: How, drift: f64) -> Vec<Layer>
+}
+
+/// How much the action matters. Not a volume: each is its own arrangement.
+@derive(Copy, Eq, Hash)
+pub enum Weight { Subtle, Normal, Strong }
+
+/// `Back` is an earlier choice, the previous page, or switching off.
+@derive(Copy, Eq, Hash)
+pub enum Way { Forward, Back }
+
+@derive(Copy, Eq, Hash)
+pub enum Key { Letter, Space, Delete, Enter }
+
+/// How a cue was called for. Whatever does not apply to it is ignored.
+pub struct How {
+    pub weight: Weight = .Normal
+    pub way: Way = .Forward
+    pub key: Key = .Letter
+    /// Who it is about, for an app with several agents, people or jobs. The same name always has the same voice.
+    pub who: str = ""
+}
+
+pub fn Cue.name(c: Cue) -> str {
+    match c {
+        .Tap => "tap", .Type => "type", .Select => "select", .Toggle => "toggle", .Open => "open", .Close => "close",
+        .Navigate => "navigate", .Loading => "loading", .Success => "success", .Ready => "ready", .Attention => "attention",
+        .Warning => "warning", .Error => "error", .Join => "join", .AllDone => "all-done",
+    }
+}
+
+pub fn Cue.job(c: Cue) -> str {
+    match c {
+        .Tap => "something is pressed or sent", .Type => "a key is typed", .Select => "the choice moves",
+        .Toggle => "something turns on or off", .Open => "a menu opens", .Close => "a menu closes, or work is stopped",
+        .Navigate => "another page or tab", .Loading => "slow work starts", .Success => "it is done",
+        .Ready => "there is something to read", .Attention => "it cannot go on without you", .Warning => "done, but look at it",
+        .Error => "it did not work", .Join => "someone new", .AllDone => "everyone has finished",
+    }
+}
+
+pub fn cue_named(name: str) -> Option<Cue> {
+    for c in CUES { if c.name() == name { return .Some(c) } }
+    .None
+}
+
+/// A voice to speak for someone: low or high, and one of five notes that sound well together in any order.
+@derive(Copy, Eq)
+pub struct Voice { pub low: bool, pub note: f64 }
+
+const VOICES: u64 = 10
+const NOTES: [f64; 5] = [0.8, 0.9, 1.0, 1.2, 1.35]
+
+fn voice_number(who: str) -> u64 {
+    // What cues sound like when they are about nobody.
+    if who.is_empty() { return 7 }
+    let h: u64 = 14695981039346656037
+    for k in 0..who.len() { h = (h ^ who.byte(k).to_u64()).wrapping_mul(1099511628211) }
+    (h >> 32) % VOICES
+}
+
+/// The same name always has the same voice.
+pub fn voice_of(who: str) -> Voice { let n = voice_number(who); Voice { low: n < 5, note: NOTES[n % 5] } }
+
+/// How strong a cue is. What happens often is quiet; what must be heard is not.
+fn loudness(c: Cue, w: Weight) -> f64 {
+    let normal: f64 = match c {
+        .Type => 0.030, .Select => 0.045, .Toggle | .Open | .Close | .Navigate => 0.055, .Tap | .Loading => 0.06,
+        .Success | .Ready | .Join => 0.10, .Warning | .Error | .AllDone => 0.11, .Attention => 0.14,
+    }
+    normal * (match w { .Subtle => 0.6, .Normal => 1.0, .Strong => 1.25 })
+}
+
+/// How many recordings a cue has. What is heard often must not sound like a machine; what carries a meaning
+/// must always sound the same.
+pub fn takes(c: Cue) -> u64 { match c { .Type => 8, .Select | .Tap => 4, _ => 1 } }
+
+/// The samples of a cue, 48,000 a second. `take` picks among small differences.
+pub fn samples<S: Sounds>(sounds: S, c: Cue, how: How, take: u64 = 0) -> Vec<f64> {
+    let k = take % takes(c)
+    // Up to 3% either way: enough to notice it is not a copy, not enough to hear a tune.
+    let drift = if takes(c) == 1 { 1.0 } else { 0.97 + 0.06 * k.to_f64() / (takes(c) - 1).to_f64() }
+    render(sounds.layers(c, how, drift), loudness(c, how.weight), k + 1)
+}
+
+/// How big a key is, for making the big ones lower and longer.
+pub fn key_size(k: Key) -> f64 { match k { .Letter => 1.0, .Space => 1.35, .Delete => 1.2, .Enter => 1.6 } }
+
+/// Adds a part only some weights have.
+pub fn also(mut out: Vec<Layer>, yes: bool, l: Layer) { if yes { out.push(l) } }

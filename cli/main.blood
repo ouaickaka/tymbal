@@ -1,0 +1,71 @@
+/// `bruit` from the shell: hear the cues, or write them out as WAV files.
+namespace bruit_cli
+
+const HELP: str = "Bruit, sounds for terminal apps
+
+  bruit                 every cue, one after another
+  bruit CUE [WHO]       one cue, in the voice of WHO
+  bruit write FOLDER    every cue as a WAV file
+  bruit list            the cues and what each is for
+
+  --chimes               glass and wood, instead of blood
+  --subtle, --strong     how much it matters
+  --back                 an earlier choice, the previous page, or switching off
+"
+
+struct Asked { words: Vec<str>, how: bruit.How, chimes: bool, bad: bool }
+
+fn asked() -> Asked needs { std.sys.Env } {
+    let a = Asked { words: [], how: bruit.How {}, chimes: false, bad: false }
+    for x in std.os.args() {
+        match x {
+            "--chimes" => a.chimes = true,
+            "--subtle" => a.how.weight = .Subtle,
+            "--strong" => a.how.weight = .Strong,
+            "--back" => a.how.way = .Back,
+            _ => if x.starts_with("--") { a.bad = true } else { a.words.push(x.clone()) },
+        }
+    }
+    a
+}
+
+fn say(t: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out(t) ?? () }
+
+fn list_all() needs { std.sys.Stdio } { for c in bruit.CUES { say("${c.name()}\t${c.job()}\n") } }
+
+fn write_all<S: bruit.Sounds>(sounds: S, folder: str, how: bruit.How) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(folder)?
+    for c in bruit.CUES { std.sys.Fs.write_atomic("$folder/${c.name()}.wav", bruit.wav(bruit.samples(sounds, c, how)))? }
+}
+
+fn play_all<S: bruit.Sounds>(mut s: bruit.Speaker<S>, how: bruit.How) needs { bruit.AudioSys, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } {
+    for c in bruit.CUES {
+        say("${c.name()}\t${c.job()}\n")
+        let times: u64 = match c { .Type => 8, .Select => 3, _ => 1 }
+        for _ in 0..times { s.play(c, how); std.sys.Clock.sleep(std.time.millis(120)) }
+        std.sys.Clock.sleep(std.time.millis(1100))
+    }
+}
+
+fn run<S: bruit.Sounds>(a: Asked, move sounds: S) -> u8 needs { bruit.AudioSys, std.sys.Host } {
+    let count = a.words.len()
+    let what = if count == 0 { "" } else { a.words[0].clone() }
+    if what == "list" { list_all(); return 0 }
+    if what == "write" && count == 2 {
+        return try { write_all(sounds, a.words[1], a.how)?; 0 } catch { std.sys.IoError { kind, .. } => { std.sys.Stdio.eprintln("${a.words[1]}: $kind"); 1 } }
+    }
+    let s = bruit.Speaker.new("${std.sys.Env.var("TMPDIR") ?? "/tmp"}/bruit", sounds)
+    if count == 0 && !a.bad { play_all(mut s, a.how); return 0 }
+    let .Some(c) = bruit.cue_named(what) else { say(HELP); return if what == "help" { 0 } else { 2 } }
+    let how = a.how.clone()
+    if count > 1 { how.who = a.words[1].clone() }
+    s.play(c, how)
+    // The sound stops if the program does.
+    std.sys.Clock.sleep(std.time.millis(1700))
+    0
+}
+
+pub fn main() -> u8 needs { std.sys.Host } { provide { bruit.AudioSys } {
+    let a = asked()
+    if a.chimes { run(a, bruit.Chimes {}) } else { run(a, bruit.Blood {}) }
+} }

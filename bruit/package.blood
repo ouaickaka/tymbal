@@ -1,0 +1,10 @@
+/// `bruit`: interface sounds for terminal apps, made as they are needed. No recordings, no dependencies.
+Package {
+    name: "bruit"
+    version: "0.5.1"
+    caps: [.Clock, .Fs, .Process]
+    ffi: Ffi {
+        symbols: ["CFURLCreateFromFileSystemRepresentation", "CFRelease", "AudioServicesCreateSystemSoundID", "AudioServicesPlaySystemSound"]
+        macos: Link { frameworks: ["AudioToolbox", "CoreFoundation"] }
+    }
+}

@@ -1,0 +1,7 @@
+/// `bruit` from the shell.
+Package {
+    name: "bruit-cli"
+    version: "0.5.1"
+    entry: "bruit_cli.main"
+    deps: [Dep { name: "bruit", caps: [.Clock, .Fs, .Process], allow_ffi: true }]
+}

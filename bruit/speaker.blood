@@ -1,0 +1,128 @@
+/// Plays cues. On a Mac, through the system's own interface sounds, which mix them, return at once and follow the
+/// owner's alert volume. On Linux, through whichever of `pw-play`, `paplay` or `aplay` is there. Anywhere else,
+/// and wherever something goes wrong, silently: an app must not stop because a sound could not be made.
+namespace bruit
+
+@derive(Copy)
+@repr(C)
+struct SoundId { id: u32 }
+
+pub extern service AudioSys {
+    @target(os: "macos")
+    fn url(none: u64, path: [u8], folder: u8) -> u64 = "CFURLCreateFromFileSystemRepresentation"
+    @target(os: "macos")
+    fn release(thing: u64) = "CFRelease"
+    @target(os: "macos")
+    fn load(url: u64, mut out: SoundId) -> i32 = "AudioServicesCreateSystemSoundID"
+    @target(os: "macos")
+    fn play(id: u32) = "AudioServicesPlaySystemSound"
+}
+
+pub struct Speaker<S> {
+    /// Where sounds are kept once made. Best a cache folder of the app's own.
+    dir: str
+    sounds: S
+    volume: f64 = 1.0
+    on: bool = true
+    /// Which recording is ready under which number.
+    ready: Map<u64, u32>
+    last: Map<Cue, Played>
+}
+
+/// When a cue last played, and how many times it has.
+@derive(Copy)
+struct Played { at: u64, times: u64 }
+
+pub fn Speaker.new<S: Sounds>(dir: str, move sounds: S) -> Speaker<S> {
+    Speaker { dir: dir.clone(), sounds, ready: Map.new<u64, u32>(), last: Map.new<Cue, Played>() }
+}
+
+/// Off is silent from the next cue on. The app keeps the choice; nothing here is saved.
+pub fn Speaker.set_on<S: Sounds>(mut s: Speaker<S>, on: bool) { s.on = on }
+
+/// From 0 to 1, on top of the system's own.
+pub fn Speaker.set_volume<S: Sounds>(mut s: Speaker<S>, volume: f64) {
+    if !std.f64.is_nan(volume) { s.volume = std.f64.round(std.num.clamp<f64>(volume, 0.0, 1.0) * 20.0) / 20.0 }
+}
+
+/// How long a cue must wait before it can play again, in milliseconds. When ten jobs end together, that is one
+/// thing to hear, not ten.
+fn gap(c: Cue) -> u64 { match c { .Type | .Select | .Tap | .Toggle => 40, _ => 400 } }
+
+/// Plays a cue and returns at once.
+pub fn Speaker.play<S: Sounds>(mut s: Speaker<S>, c: Cue, how: How = How {}) needs { AudioSys, std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let .Some(take) = s.due(c, std.sys.Clock.now()) else { return }
+    if s.load(c, how, take) is .Some(id) { sound(id, s, c, how, take) }
+}
+
+/// Which recording of a cue to play now, or none if it should stay silent.
+fn Speaker.due<S: Sounds>(mut s: Speaker<S>, c: Cue, now: u64) -> Option<u64> {
+    if !s.on || s.volume == 0.0 { return .None }
+    let times: u64 = 0
+    if s.last.lookup(c) is .Some(before) {
+        if now - before.at < gap(c) * 1_000_000 { return .None }
+        times = before.times + 1
+    }
+    s.last.insert(c, Played { at: now, times })
+    // Threes go round eight and round four without meeting the same one twice running.
+    .Some(times * 3 % takes(c))
+}
+
+/// Makes cues ahead of time, so the first of each is as quick as the rest.
+pub fn Speaker.prepare<S: Sounds>(mut s: Speaker<S>, cues: [Cue]) needs { AudioSys, std.sys.Fs } {
+    for c in cues { for take in 0..takes(c) { let _ = s.load(c, How {}, take) } }
+}
+
+/// A number for each recording there can be. What a cue takes no notice of is left out, so it is made once.
+fn Speaker.number<S: Sounds>(s: Speaker<S>, c: Cue, how: How, take: u64) -> u64 {
+    let way = match c { .Select | .Toggle | .Navigate => how.way, _ => Way.Forward }
+    let key = if c == .Type { how.key } else { Key.Letter }
+    let who = match c { .Ready | .Attention | .Join => voice_number(how.who), _ => 0 }
+    let n: u64 = 0
+    while CUES[n] != c { n += 1 }
+    n = n * 3 + (match how.weight { .Subtle => 0, .Normal => 1, .Strong => 2 })
+    n = n * 2 + (match way { .Forward => 0, .Back => 1 })
+    n = n * 4 + (match key { .Letter => 0, .Space => 1, .Delete => 2, .Enter => 3 })
+    n = n * VOICES + who
+    n = n * 21 + (s.volume * 20.0).to_u64()
+    n * 8 + take
+}
+
+fn Speaker.path<S: Sounds>(s: Speaker<S>, c: Cue, how: How, take: u64) -> str { "${s.dir}/${s.sounds.name()}-${c.name()}-${s.number(c, how, take)}.wav" }
+
+fn Speaker.load<S: Sounds>(mut s: Speaker<S>, c: Cue, how: How, take: u64) -> Option<u32> needs { AudioSys, std.sys.Fs } {
+    let n = s.number(c, how, take)
+    if s.ready.lookup(n) is .Some(id) { return .Some(id) }
+    let path = s.path(c, how, take)
+    let x = samples(s.sounds, c, how, take)
+    for v in mut x { v *= s.volume }
+    try { std.sys.Fs.make_dir_all(s.dir)?; std.sys.Fs.write_atomic(path, wav(x))? } catch { std.sys.IoError { .. } => return .None }
+    let id = opened(path)?
+    s.ready.insert(n, id)
+    .Some(id)
+}
+
+// `target_os` is 0 on Linux and 1 on a Mac. Compared like this, the compiler leaves the other's calls out.
+
+/// Hands a file to the Mac, which plays it later by number. Elsewhere there is nothing to do ahead of time.
+fn opened(path: str) -> Option<u32> needs { AudioSys } {
+    if std.os.target_os() != 1u8 { return .Some(0) }
+    let url = AudioSys.url(0, std.bytes.of_str(path), 0)
+    if url == 0 { return .None }
+    let got = SoundId { id: 0 }
+    let bad = AudioSys.load(url, mut got)
+    AudioSys.release(url)
+    if bad == 0 { .Some(got.id) } else { .None }
+}
+
+const FIRST_PLAYER: str = "(for p in pw-play paplay aplay; do command -v $$p && exec $$p \"$$0\"; done) >/dev/null 2>&1 </dev/null &"
+
+fn sound<S: Sounds>(id: u32, s: Speaker<S>, c: Cue, how: How, take: u64) needs { AudioSys, std.sys.Process } {
+    if std.os.target_os() == 1u8 { AudioSys.play(id) }
+    else if std.os.target_os() == 0u8 {
+        let sh = std.sys.command("/bin/sh")
+        for a in ["-c", FIRST_PLAYER, s.path(c, how, take)] { sh.args.push(a.clone()) }
+        // The shell leaves the player behind and is back at once.
+        let _ = try std.sys.Process.run_status(sh)
+    }
+}
