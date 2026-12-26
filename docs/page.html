@@ -14,11 +14,11 @@
 <meta property="og:site_name" content="Bruit">
 <meta property="og:url" content="https://bruit.byeblud.com/">
 <meta property="og:title" content="Bruit: sounds for terminal apps and websites">
-<meta property="og:description" content="Drops, heartbeats and the rush of blood in a vein. Fifteen interface sounds, written in Blood. Hold the cicada.">
+<meta property="og:description" content="Drops, heartbeats and the rush of blood in a vein. Fifteen interface sounds, written in Blood. Hold the artery.">
 <meta property="og:image" content="https://bruit.byeblud.com/media/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A cicada made of red characters, lit up by a sound, above the word Bruit">
+<meta property="og:image:alt" content="An artery drawn in red characters, blood moving through it, above the word Bruit">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face { font-family: "Blood Mono"; src: url("fonts/BloodMono.woff2") format("woff2"); font-display: swap; }
@@ -54,12 +54,12 @@ nav a { color: var(--soft); display: block; padding-block: 0.25rem; }
 nav a:hover { color: var(--ink); }
 
 header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); column-gap: 1rem; align-items: center; padding-block: 1.5rem 5rem; }
-.cicada { inline-size: 100%; aspect-ratio: 720 / 512; display: block; }
-.cicada canvas { inline-size: 100%; block-size: 100%; display: block; }
+.artery { inline-size: 100%; aspect-ratio: 720 / 512; display: block; }
+.artery canvas { inline-size: 100%; block-size: 100%; display: block; }
 .words { position: relative; }
-.insect { margin: 0; }
-.insect figcaption { text-align: center; color: var(--soft); margin-block-start: 0.5rem; }
-.cicada { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.vessel { margin: 0; }
+.vessel figcaption { text-align: center; color: var(--soft); margin-block-start: 0.5rem; }
+.artery { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .stage { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.7s; }
 .swarm { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
 .swarm svg { display: block; }
@@ -167,7 +167,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
   .shell { padding-inline: max(1rem, env(safe-area-inset-left)); }
   nav ul { justify-content: flex-start; column-gap: 1.125rem; }
   header { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; padding-block: 1.5rem 4rem; }
-  .cicada { max-inline-size: 28rem; margin-inline: auto; }
+  .artery { max-inline-size: 28rem; margin-inline: auto; }
   section { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; padding-block-end: 5rem; }
   .cues { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
   .cue { padding: 0.875rem; }
@@ -194,11 +194,11 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
     <div class="code ask"><pre tabindex="0"><code id="ask"><span class="sh">Set up Bruit from <b>https://github.com/ouaickaka/bruit</b> and read its skill.</span></code></pre><span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ask" aria-label="Copy the line for your agent">copy</button><span class="tip" role="status"></span></span></div>
     <p class="out"><a href="https://github.com/ouaickaka/bruit">GitHub &#8599;&#xFE0E;</a> <a href="https://blood-lang.org">Blood &#8599;&#xFE0E;</a> <a href="https://venation.byeblud.com/">Purpura, its icons &#8599;&#xFE0E;</a></p>
     </div>
-    <figure class="insect"><button type="button" class="cicada" aria-label="A cicada. Press it to hear a cue, or hold it down to hear it sing"><canvas aria-hidden="true"></canvas></button><figcaption>press it. then hold it down.</figcaption></figure>
+    <figure class="vessel"><button type="button" class="artery" aria-label="An artery. Press it to hear a cue, or hold it down to hear it sing"><canvas aria-hidden="true"></canvas></button><figcaption>press it. then hold it down.</figcaption></figure>
   </header>
   <main>
     <section id="hear-them">
-      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p><p>the cicada sings with whatever is chosen here. hold it again after you change something.</p></div>
+      <div class="side"><h2>Hear them</h2><p>press one. your browser is running the Blood code that makes it. each drawing is how loud the cue is over time.</p><p>the artery sings with whatever is chosen here. hold it again after you change something.</p></div>
       <div class="main">
         <div class="bends">
           <fieldset class="weight" data-bruit="select" data-bruit-weight="subtle" aria-label="Which set">
@@ -226,7 +226,7 @@ pre .c { color: #8d8885; font-feature-settings: "calt" 0; }
 let ear;
 const trouble = document.getElementById('trouble');
 
-/** Plays a cue, and lets the cicada hear it. */
+/** Plays a cue, and lets the artery hear it. */
 async function sing(cue, how) {
   ear ??= bruit.listen(context => { const a = context.createAnalyser(); a.fftSize = 1024; return a; });
   trouble.textContent = ear ? '' : 'This browser cannot play sound.';
@@ -276,66 +276,65 @@ else document.addEventListener('click', e => {
   if (b) copy(b, document.getElementById(b.getAttribute('commandfor')));
 });
 
-// The cicada. It is drawn once in grey, read back as a grid of characters, and lit by whatever is playing.
-const canvas = document.querySelector('.cicada canvas');
-const WIDE = 720, TALL = 512, COLS = 144, ROWS = 64, MID = 212;
+// The artery. Each character of a grid knows how far along the vessel it is and how far off the middle, so the blood
+// can be moved through it and whatever is playing can swell it, from the cut end out to the branches.
+const canvas = document.querySelector('.artery canvas');
+const WIDE = 720, TALL = 512, COLS = 144, ROWS = 64;
 const MARKS = " .:-=+*oa#%@";
-let cells = [], atlas, tile;
+let cells = [], atlas, tile, still;
 
-function drawn() {
-  const c = new OffscreenCanvas(WIDE, TALL), g = c.getContext('2d', { willReadFrequently: true });
-  g.translate(WIDE / 2, MID); g.lineCap = 'round'; g.lineJoin = 'round';
-  const grey = v => `rgb(${v} ${v} ${v})`;
-  const both = f => { for (const side of [1, -1]) { g.save(); g.scale(side, 1); f(); g.restore(); } };
-  const wing = (at, turn, path, veins, base) => both(() => {
-    g.translate(...at); g.rotate(turn);
-    const p = new Path2D(path); g.save(); g.clip(p);
-    const w = g.createLinearGradient(0, 0, 330, 20);
-    w.addColorStop(0, grey(base + 50)); w.addColorStop(0.4, grey(base)); w.addColorStop(1, grey(base + 26));
-    g.fillStyle = w; g.fill(p);
-    g.strokeStyle = grey(168); g.lineWidth = 4;
-    for (const v of veins) g.stroke(new Path2D(v));
-    g.restore(); g.strokeStyle = grey(236); g.lineWidth = 6.5; g.stroke(p);
-  });
-  wing([50, -14], 0.72, 'M0-14C60-34 150-34 196 4C210 34 176 62 128 62C76 62 22 40 0 12Z',
-    ['M0-8C70-16 140-10 200 12', 'M0 0C60 8 120 26 160 60', 'M0 6C40 20 74 40 96 62', 'M92-26L104 4L92 26', 'M146-24L150 6L132 36'], 30);
-  wing([56, -62], 0.46, 'M0-16C70-46 206-58 300-22C338-4 340 26 306 40C226 62 84 50 0 18Z',
-    ['M0-10C90-34 210-38 322-2', 'M0-4C90-16 200-12 332 14', 'M0 4C80 6 190 12 304 38', 'M0 10C70 22 150 34 214 50', 'M76-40L88-20L80 6L92 32', 'M150-50L160-24L148 4L160 26L150 46', 'M214-52L220-24L212 2L226 26L216 48', 'M270-40L272-12L266 12L278 36'], 34);
-  const round = (x, y, rx, ry, lo, hi) => {
-    g.save(); g.translate(x, y); g.scale(rx, ry);
-    const r = g.createRadialGradient(-0.25, -0.4, 0.02, 0, 0, 1);
-    r.addColorStop(0, grey(hi)); r.addColorStop(0.6, grey((hi + lo) / 2)); r.addColorStop(0.9, grey(lo)); r.addColorStop(1, grey(lo + 60));
-    g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
-  };
-  // The abdomen, ring by ring.
-  for (let k = 8; k >= 0; k--) {
-    const y = 40 + k * 25, w = 72 * Math.sqrt(Math.max(0.04, 1 - (k / 8.8) ** 2.4));
-    round(0, y, w, 24, 66, 214 - k * 6);
-    g.strokeStyle = grey(10); g.lineWidth = 5; g.beginPath(); g.ellipse(0, y - 8, w, 21, 0, 0.1, Math.PI - 0.1); g.stroke();
-  }
-  round(0, -42, 74, 58, 70, 226); round(0, -98, 84, 34, 74, 240); round(0, -136, 74, 26, 74, 226);
-  // The pattern on its back.
-  g.strokeStyle = grey(8); g.lineWidth = 8;
-  both(() => { for (const v of ['M10-72C12-46 28-34 24-8', 'M44-68C50-50 54-36 48-20', 'M16-116C32-104 48-100 64-104', 'M16-88C34-80 52-80 70-88', 'M0-118L0-82']) g.stroke(new Path2D(v)); });
-  both(() => round(76, -142, 21, 20, 170, 255));
-  for (const [x, y] of [[0, -146], [-10, -136], [10, -136]]) round(x, y, 5, 5, 230, 255);
-  g.strokeStyle = grey(180); g.lineWidth = 4; both(() => g.stroke(new Path2D('M26-158C30-176 38-188 50-198')));
-  return g.getImageData(0, 0, WIDE, TALL).data;
-}
+/** The vessel as curves: from, two pulls, to, how thick at each end, and how far from the cut it begins. */
+const TRUNK = [[62, 290], [170, 300], [230, 250], [350, 248]];
+const UPPER = [[350, 248], [470, 248], [520, 116], [730, 96]];
+const LOWER = [[350, 248], [472, 248], [530, 392], [730, 414]];
+const along = (c, t) => [0, 1].map(i => (1 - t) ** 3 * c[0][i] + 3 * (1 - t) ** 2 * t * c[1][i] + 3 * (1 - t) * t * t * c[2][i] + t ** 3 * c[3][i]);
+const VESSEL = [[TRUNK, 112, 84, 0], [UPPER, 66, 44, 290], [LOWER, 66, 44, 290]];
 
 function measure() {
-  const pixels = drawn(), dx = WIDE / COLS, dy = TALL / ROWS;
+  const pieces = [];
+  for (const [curve, wide, thin, from] of VESSEL) {
+    let a = curve[0], s = from;
+    for (let n = 1; n <= 24; n++) {
+      const b = along(curve, n / 24), long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      pieces.push({ a, b, s, long, r: wide + (thin - wide) * n / 24 });
+      a = b; s += long;
+    }
+  }
+  const dx = WIDE / COLS, dy = TALL / ROWS, [ex, ey] = TRUNK[0], R = VESSEL[0][1];
   cells = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    let sum = 0, n = 0;
-    for (let y = Math.floor(r * dy); y < (r + 1) * dy; y += 2) for (let x = Math.floor(c * dx); x < (c + 1) * dx; x++) { sum += pixels[(y * WIDE + x) * 4]; n++; }
-    const light = (sum / n / 255) ** 0.8;
-    const x = (c + 0.5) * dx - WIDE / 2, y = (r + 0.5) * dy - MID;
-    // The bruits: a ribbed drum on each side, where the abdomen begins.
-    const u = (Math.abs(x) - 60) / 30, v = (y - 30) / 36, drum = u * u + v * v < 1;
-    const rib = drum ? 0.5 + 0.5 * Math.cos((Math.abs(x) - 60 + (y - 30) ** 2 * 0.008) * 0.6) : 0;
-    if (light > 0.06 || drum) cells.push({ c, r, light: drum ? 0.2 + 0.62 * rib : light, rib, drum, far: Math.hypot(x, y - 30), wing: Math.abs(x) > 88 });
+    const x = (c + 0.5) * dx, y = (r + 0.5) * dy;
+    let best = null;
+    for (const p of pieces) {
+      const vx = p.b[0] - p.a[0], vy = p.b[1] - p.a[1], t = Math.max(0, Math.min(1, ((x - p.a[0]) * vx + (y - p.a[1]) * vy) / (p.long * p.long)));
+      const far = Math.hypot(x - p.a[0] - vx * t, y - p.a[1] - vy * t) / p.r;
+      // Which side of the middle, the upper side being negative.
+      if (far < 1.35 && (!best || far < best.far)) best = { far, n: far * Math.sign(vx * (y - p.a[1]) - vy * (x - p.a[0])), s: p.s + p.long * t, r: p.r };
+    }
+    // The cut end, seen a little from the side: a ring of wall around the opening.
+    const mouth = Math.hypot((x - ex) / (R * 0.46), (y - ey) / R);
+    if (mouth < 1) cells.push({ c, r, far: mouth, n: (y - ey) / R, s: (x - ex) * 0.5, thick: R, mouth: true });
+    else if (best && x > ex) cells.push({ c, r, far: best.far, n: best.n, s: best.s, thick: best.r, mouth: false });
   }
+}
+
+/** How brightly a character is lit: the wall, the plasma, or a blood cell on its way. `swell` widens the vessel. */
+const LANES = [[-0.4, 0], [0.04, 58], [0.42, 27]], EVERY = 104;
+function lit(k, flow, swell) {
+  const far = k.mouth ? k.far : k.far / swell;
+  if (far > 1) return 0;
+  // The opening: a thick rim, lit from above, and dark inside.
+  if (k.mouth && far > 0.68) return far > 0.92 ? 0.62 : 1.12 - 0.16 * (k.n + 1);
+  if (far > 0.72) return (k.n < 0 ? 0.6 : 0.4) - 0.3 * (far - 0.86);
+  const n = k.mouth ? k.n : k.n / swell, small = k.thick < 56;
+  for (const [lane, ahead] of LANES) {
+    const at = (((k.s - flow + ahead) % EVERY) + EVERY) % EVERY - EVERY / 2;
+    const d = Math.hypot(at / (small ? 22 : 30), (n - (small ? 0 : lane)) * k.thick / (small ? 22 : 24));
+    // A red cell is a dish: thinner in the middle.
+    if (d < 1) return d > 0.45 ? 0.82 : 0.5;
+    if (small) break;
+  }
+  return k.mouth ? 0 : 0.1;
 }
 
 const LEVELS = 24;
@@ -355,46 +354,76 @@ function size() {
     g.fillStyle = `rgb(${a.map((v, i) => v + (b[i] - v) * k)})`;
     [...MARKS].forEach((m, i) => g.fillText(m, (i + 0.5) * w, (l + 0.5) * h));
   }
+  still = new OffscreenCanvas(canvas.width, canvas.height);
+  const wall = still.getContext('2d');
+  for (const k of cells) if (!inside(k)) { const light = lit(k, 0, 1); if (light) stamp(wall, k, Math.min(1, light * 0.88)); }
   return true;
 }
 
 const past = new Float32Array(48);
 let level = 0, running = false, quietSince = 0;
-let beating = 0;
-function paint(now = 0) {
-  if (!atlas) return;
+let beating = 0, flow = 0, moved = 0, seen = true, drifting = 0;
+const wave = new Float32Array(1024), calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function stamp(g, k, light) {
+  const mark = Math.min(MARKS.length - 1, Math.round(light ** 0.75 * (MARKS.length - 1)));
+  const tone = Math.min(LEVELS - 1, Math.round(light * (LEVELS - 1)));
+  g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2, (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
+}
+const inside = k => k.far <= (k.mouth ? 0.68 : 0.72);
+/** At rest only the blood moves, so the wall is drawn once and kept. */
+const atRest = () => !beating && level < 0.004 && !past.some(v => v > 0.004);
+
+function paint(now = performance.now()) {
+  if (!atlas || !seen || document.hidden) return;
+  if (!calm.matches) flow += Math.min(0.1, (now - moved) / 1000 || 0) * (34 + level * 320);
+  moved = now;
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, canvas.width, canvas.height);
+  if (atRest()) {
+    g.drawImage(still, 0, 0);
+    for (const k of cells) if (inside(k)) stamp(g, k, lit(k, flow, 1));
+    return;
+  }
   for (const k of cells) {
-    // What is heard starts at the drums and runs out through the body and wings.
-    const heard = past[Math.min(47, Math.floor(k.far / 12))];
-    const light = Math.min(1, k.light * (0.86 + heard * (k.wing ? 1.5 : 0.7)) + (k.drum ? level * (0.35 + 0.65 * k.rib) : 0));
-    const mark = Math.min(MARKS.length - 1, Math.round(light ** 0.75 * (MARKS.length - 1)));
-    const tone = Math.min(LEVELS - 1, Math.round(light * (LEVELS - 1)));
-    g.drawImage(atlas, mark * atlas.w, tone * atlas.h, atlas.w, atlas.h, (k.c + 0.5) * tile.w - atlas.w / 2 + (k.wing ? Math.sin(now * 0.07 + k.far * 0.05) * beating * tile.w * 0.9 : 0), (k.r + 0.5) * tile.h - atlas.h / 2, atlas.w, atlas.h);
+    // What is heard starts at the cut and runs out along the branches, swelling the wall as it goes.
+    const heard = past[Math.max(0, Math.min(47, Math.floor(k.s / 16)))];
+    const light = lit(k, flow, 1 + heard * 0.32 + beating * 0.07 * Math.sin(now * 0.012 - k.s * 0.025));
+    if (light) stamp(g, k, Math.min(1, light * (0.88 + heard * 0.9) + (calm.matches ? level * 0.3 : 0)));
   }
 }
 
-const wave = new Float32Array(1024), calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Keeps the blood moving while nothing is playing, a few times a second and only where it can be seen. */
+function drift() {
+  clearTimeout(drifting); drifting = 0;
+  if (running || !seen || document.hidden || calm.matches) return;
+  paint();
+  drifting = setTimeout(drift, 125);
+}
+
 function frame(now) {
   ear.getFloatTimeDomainData(wave);
   let sum = 0; for (const v of wave) sum += v * v;
   const loud = Math.min(1, Math.sqrt(sum / wave.length) * 9);
   level = Math.max(loud, level * 0.86);
   if (calm.matches) past.fill(0); else { past.copyWithin(1, 0); past[0] = level; }
-  paint(now);
+  // Thirty pictures a second are enough for blood, and half the work.
+  if (now - moved > 30) paint(now);
   if (beating || loud > 0.002 || level > 0.004 || past.some(v => v > 0.004)) quietSince = now;
-  if (now - quietSince < 400) requestAnimationFrame(frame); else { running = false; level = 0; past.fill(0); paint(); }
+  if (now - quietSince < 400) requestAnimationFrame(frame); else { running = false; level = 0; past.fill(0); paint(); drift(); }
 }
-function wake() { if (running) return; running = true; quietSince = performance.now(); requestAnimationFrame(frame); }
+function wake() { if (running) return; running = true; clearTimeout(drifting); moved = quietSince = performance.now(); requestAnimationFrame(frame); }
 
 measure();
-new ResizeObserver(() => { if (size()) paint(); }).observe(canvas);
+new ResizeObserver(() => { if (size()) { paint(); drift(); } }).observe(canvas);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; drift(); }).observe(canvas);
+document.addEventListener('visibilitychange', drift);
+calm.addEventListener('change', () => { paint(); drift(); });
 const songs = ['ready', 'attention', 'join', 'success', 'all-done'];
 let song = 0;
-const cicada = document.querySelector('.cicada');
+const artery = document.querySelector('.artery');
 
-// Held down, the cicada sings: a piece made of the cues themselves, sixteen steps to a bar. The page plays along.
+// Held down, the artery sings: a piece made of the cues themselves, sixteen steps to a bar. The page plays along.
 // What is chosen under "Hear them" decides which piece, how much of it, and which way round.
 const stage = document.querySelector('.stage'), swarm = document.querySelector('.swarm');
 const cards = new Map([...document.querySelectorAll('[data-cue]')].map(c => [c.dataset.cue, c]));
@@ -456,7 +485,7 @@ function score(bar, step) {
 }
 
 let held = null;
-const middle = () => { const r = cicada.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.47]; };
+const middle = () => { const r = artery.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.47]; };
 
 /** The words on the screen, as copies that can fly. The page itself is only hidden, never changed. */
 function lift() {
@@ -465,7 +494,7 @@ function lift() {
     copy.style.transform = `translate(${r.x}px,${r.y}px)`;
     words.push({ copy, x: r.x, y: r.y, w: r.width, h: r.height, far: Math.hypot(r.x - mx, r.y - my), turn: Math.random() * 6.28, speed: 0.5 + Math.random() * 0.7, wide: 0.75 + Math.random() * 0.75, tilt: Math.random() - 0.5, out: 0 });
   };
-  for (const block of document.querySelectorAll('nav a, .lead, .why, .out a, .insect figcaption, .side h2, .side p, .main > p, .weight span, .back, tbody th, tbody td')) {
+  for (const block of document.querySelectorAll('nav a, .lead, .why, .out a, .vessel figcaption, .side h2, .side p, .main > p, .weight span, .back, tbody th, tbody td')) {
     const box = block.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight || !box.width) continue;
     const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), range = document.createRange();
@@ -534,7 +563,7 @@ function finish() {
   for (const b of held.blocks) b.classList.remove('away');
   swarm.replaceChildren();
   stage.getContext('2d').clearRect(0, 0, stage.width, stage.height);
-  cicada.style.transform = '';
+  artery.style.transform = '';
   beating = 0; held = null;
 }
 
@@ -562,11 +591,11 @@ function draw(now, passed, heat) {
   const glow = g.createRadialGradient(x, y, 40, x, y, reach * (0.35 + heat * 0.5));
   glow.addColorStop(0, `rgb(150 12 34 / ${0.10 + heat * 0.22 + level * 0.12})`); glow.addColorStop(1, 'rgb(60 4 14 / 0)');
   g.fillStyle = glow; g.fillRect(0, 0, innerWidth, innerHeight);
-  // One ring a beat, dotted like the insect.
+  // One ring a beat, dotted like the vessel.
   held.rings = held.rings.filter(r => now - r.born < 2600);
   for (const r of held.rings) {
     const t = (now - r.born) / 2600, spread = held.back ? (1 - t) ** 1.7 : 1 - (1 - t) ** 1.7, size = 60 + spread * reach * 0.95;
-    // Backwards they come from everywhere and close on the insect.
+    // Backwards they come from everywhere and close on the vessel.
     const seen = held.back ? Math.min(1, t * 2.5) * (1 - t) ** 0.4 * 0.8 : (1 - t) ** 1.6;
     g.strokeStyle = `rgb(240 58 84 / ${seen * (r.close ? 0.45 : 0.85)})`;
     g.lineWidth = r.close ? 1.2 : 2; g.setLineDash(r.close ? [1.5, 9] : [2, 5]);
@@ -589,10 +618,10 @@ function draw(now, passed, heat) {
     g.fillStyle = '#ffd6cc'; g.fillRect(d.x - 0.7, y0 - 1, 1.6, 2.6);
   }
   held.rain = held.rain.filter(d => !d.gone);
-  cicada.style.transform = `scale(${1 + level * 0.035 * (0.4 + heat)})`;
+  artery.style.transform = `scale(${1 + level * 0.035 * (0.4 + heat)})`;
 }
 
-/** Each word leaves in its turn, joins the others around the cicada, and flies home when it is let go. */
+/** Each word leaves in its turn, joins the others around the artery, and flies home when it is let go. */
 function fly(now, passed, heat) {
   const [mx, my] = middle(), near = Math.min(innerWidth, 900) * 0.33, slid = held.scroll - scrollY;
   const home = held.over ? Math.min(1, (now - held.over) / 1000) : 0;
@@ -615,11 +644,11 @@ function fly(now, passed, heat) {
 let waiting = 0, sang = false;
 const press = () => { sang = false; clearTimeout(waiting); waiting = setTimeout(() => { sang = true; begin(); }, 320); };
 const release = () => { clearTimeout(waiting); waiting = 0; end(); };
-cicada.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) { press(); cicada.setPointerCapture(e.pointerId); } });
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) cicada.addEventListener(type, release);
-cicada.addEventListener('contextmenu', e => e.preventDefault());
-cicada.addEventListener('click', () => { if (sang) sang = false; else sing(songs[song++ % songs.length]); });
-const plays = e => !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' ? !e.target.closest?.('input, textarea, select, pre, [role="region"]') : e.key === ' ' && e.target === cicada);
+artery.addEventListener('pointerdown', e => { if (e.isPrimary && !e.button) { press(); artery.setPointerCapture(e.pointerId); } });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) artery.addEventListener(type, release);
+artery.addEventListener('contextmenu', e => e.preventDefault());
+artery.addEventListener('click', () => { if (sang) sang = false; else sing(songs[song++ % songs.length]); });
+const plays = e => !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' ? !e.target.closest?.('input, textarea, select, pre, [role="region"]') : e.key === ' ' && e.target === artery);
 addEventListener('keydown', e => { if (!plays(e)) return; if (e.key === 'ArrowRight' || e.repeat) e.preventDefault(); if (!e.repeat) press(); });
 addEventListener('keyup', e => { if (e.key === 'ArrowRight' || e.key === ' ') release(); });
 addEventListener('blur', release);

@@ -1,6 +1,6 @@
 # Bruit
 
-[![Bruit: a cicada made of red characters, lit up by a sound](docs/media/bruit.png)](https://bruit.byeblud.com/)
+[![Bruit: an artery drawn in red characters, blood moving through it](docs/media/bruit.png)](https://bruit.byeblud.com/)
 
 **[Hear every sound](https://bruit.byeblud.com/)**
 
