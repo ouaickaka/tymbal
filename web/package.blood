@@ -1,0 +1,11 @@
+/// Bruit for a browser. Only the part that makes samples: `bruit.js` does the playing.
+Package {
+    name: "bruit-web"
+    version: "0.5.1"
+    entry: "bruit_web"
+    deps: [
+        Dep { name: "bruit", caps: [.Clock, .Fs, .Process], allow_ffi: true }
+        Dep { name: "midge-sounds", caps: [.Clock, .Fs, .Process, .Env, .Stdio], allow_ffi: true }
+    ]
+    ffi: Ffi { symbols: ["bruit_make"] }
+}

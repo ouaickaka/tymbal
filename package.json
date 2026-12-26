@@ -1,0 +1,37 @@
+{
+  "name": "@ouaickaka/bruit",
+  "version": "0.5.1",
+  "description": "Interface sounds for the web and the terminal, made by the same Blood code. No recordings, no dependencies.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./web/bruit.d.ts",
+      "default": "./web/bruit.js"
+    }
+  },
+  "files": [
+    "web/bruit.js",
+    "web/bruit.d.ts",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ouaickaka/bruit.git"
+  },
+  "homepage": "https://bruit.byeblud.com/",
+  "license": "SEE LICENSE IN LICENSE",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "sound",
+    "ui-sounds",
+    "earcons",
+    "audio",
+    "web-audio",
+    "webassembly",
+    "blood"
+  ]
+}
