@@ -2,7 +2,9 @@
 // engine above; what is the page's own is where it is placed, how muffled it is, and the room.
 
 /** When each part begins, in seconds from the press. */
-const PARTS = { opens: 2.4, through: 4.4, song: 4.8, breath: 10.6, heart: 11.3 };
+const PARTS = { opens: 2.4, through: 4.4, song: 4.8, breath: 10.6, heart: 11.3, held: 17.3, bang: 17.8, rest: 19.8 };
+/** The heart's beats as it builds, closer and closer, and never more than three in a second. */
+const BUILD = [12.15, 12.95, 13.65, 14.3, 14.9, 15.45, 15.95, 16.4, 16.8, 17.15];
 const NAMES = ['fabre', 'treat', 'bates', 'wallace', 'merian', 'ross'];
 const MUFFLED = 420, OPEN = 18000;
 
@@ -129,6 +131,25 @@ function soundtrack(engine) {
     voice(to, when + 0.22, set, 'close', { gain: gain * 0.6, rate: rate * 0.9 });
   }
 
+  /**
+   * The bang as one sound: four strong cues on top of each other, low and lower, brought up to nearly all there is.
+   * Each cue is small, and how loud they come out differs from set to set; this way the end is as loud in all three.
+   */
+  async function loud(set, way) {
+    const parts = [['tap', 0.3, 1], ['tap', 0.55, 0.65], ['close', 0.42, 0.75], ['error', 0.5, 0.55]];
+    const made_ = await Promise.all(parts.map(([cue]) => { const one = buffer(set, cue, { weight: 'strong', way, key: 'letter', who: '' }); return one.ready ?? one.later; }));
+    const out = new Float32Array(Math.max(...parts.map(([, rate], k) => Math.floor(made_[k].length / rate))));
+    parts.forEach(([, rate, gain], k) => {
+      const x = made_[k].getChannelData(0);
+      for (let i = 0; i < out.length; i++) { const at = i * rate, n = Math.floor(at); if (n + 1 < x.length) out[i] += (x[n] + (x[n + 1] - x[n]) * (at - n)) * gain; }
+    });
+    let top = 0;
+    for (const v of out) top = Math.max(top, Math.abs(v));
+    const b = context.createBuffer(1, out.length, 48000);
+    b.copyToChannel(out.map((v) => v / (top || 1) * 0.82), 0);
+    return b;
+  }
+
   /** At rest, through a stethoscope: far off and muffled. */
   function beat(set) {
     if (!running()) return;
@@ -143,7 +164,9 @@ function soundtrack(engine) {
   function journey({ set, weight, back }) {
     const began = perf(), beats = [];
     let t0 = context ? context.currentTime + 0.02 : 0, silent = !context, last = 0, step = 0, rush = 0, cell = 4.6, done = false, inHeart = false;
-    let all, wall, bus, song, air, send;
+    let all, wall, bus, song, air, send, boom, burst, hit = null, gone = false;
+    const climb = [...BUILD];
+    const way = back ? 'back' : 'forward';
     const clock = () => context.currentTime - t0;
     if (!silent) {
       session();
@@ -167,6 +190,19 @@ function soundtrack(engine) {
       g(bus.gain, 0.06, PARTS.breath, 0.1);
       g(bus.gain, 1, PARTS.heart - 0.02, 0.01);
       g(send.gain, 0.55, PARTS.heart - 0.02, 0.01);
+      // The build stays under, to leave room for the bang, and rises all the way. Then nearly nothing.
+      bus.gain.setTargetAtTime(0.5, t0 + PARTS.heart + 0.6, 0.2);
+      bus.gain.setTargetAtTime(0.72, t0 + 13.5, 1.6);
+      g(bus.gain, 0.02, PARTS.held, 0.05);
+      g(air.gain, 0.02, PARTS.held, 0.05);
+      g(send.gain, 0.05, PARTS.held, 0.05);
+      // The bang goes past the limiter, which would flatten it, into the room and straight out.
+      boom = node(context.destination, 1);
+      burst = context.createConvolver();
+      burst.buffer = room;
+      const echo = node(boom, 0.7);
+      burst.connect(echo);
+      hit = loud(set, way);
       for (const [cue, w] of [['tap', 'strong'], ['close', 'normal'], ['close', 'strong']]) buffer(set, cue, { weight: w, way: 'forward', key: 'letter', who: '' });
     }
     const size = ['subtle', 'normal', 'strong'][weight], pace = [0.86, 1, 1.1][weight], long = 60 / (PIECES[set].bpm * pace) / 4;
@@ -174,18 +210,43 @@ function soundtrack(engine) {
     const early = [0.4, 1.55, 2.65, 3.65, 4.5].map((at) => ({ at, gain: 0.55 + at * 0.09 }));
     const push = (at) => { beats.push(at); if (beats.length > 24) beats.shift(); };
 
+    /** The heart bursts: everything at once, then the room, and one soft beat to end on. */
+    function bang() {
+      gone = true;
+      if (silent) return;
+      const at = t0 + PARTS.bang;
+      hit.then((one) => {
+        for (const to of [boom, burst]) {
+          const source = context.createBufferSource();
+          source.buffer = one;
+          source.connect(to);
+          source.start(Math.max(at, context.currentTime));
+        }
+      });
+      thud(muffle(boom, MUFFLED * 3), t0 + PARTS.rest + 0.15, set, 0.22);
+      const old = [all, boom];
+      setTimeout(() => { for (const n of old) n.disconnect(); }, (PARTS.rest + 3.5 - clock()) * 1000);
+    }
+
     /** Hands over what is due in the next third of a second. */
     function ahead() {
       if (done) return;
       const now = silent ? perf() - began : clock(), until = now + 0.3;
+      if (gone) return;
+      while (climb.length && climb[0] < until) {
+        const at = climb.shift(), up = (at - PARTS.heart) / 6;
+        push(at);
+        if (!silent) thud(bus, t0 + at, set, 0.7 + 0.45 * up, 0.5 + 0.22 * up);
+      }
+      if (until > PARTS.bang) { bang(); return; }
       while (early.length && early[0].at < until) {
         const { at, gain } = early.shift();
         push(at);
         if (!silent) thud(bus, t0 + at, set, gain);
       }
       // The blood going past: the same breath of a cue, over and over, swelling on each beat and with the speed.
-      for (; PARTS.opens + rush * 0.13 < until; rush++) {
-        const at = PARTS.opens + rush * 0.13, fast = Math.min(1, (at - PARTS.opens) / 5), on = beats.some((b) => at >= b - 0.02 && at < b + 0.2);
+      for (; PARTS.opens + rush * 0.13 < Math.min(until, PARTS.held); rush++) {
+        const at = PARTS.opens + rush * 0.13, fast = Math.min(1, (at - PARTS.opens) / 5) + Math.max(0, (at - PARTS.heart) / 6), on = beats.some((b) => at >= b - 0.02 && at < b + 0.2);
         if (!silent) voice(air, t0 + at, 'blood', 'navigate', { weight: 'subtle', rate: 0.28 + fast * 0.3 + Math.random() * 0.08, gain: on ? 1.1 : 0.45, pan: Math.random() * 1.2 - 0.6 });
       }
       // Cells going by, on one side and the other.
@@ -199,10 +260,11 @@ function soundtrack(engine) {
       }
       // The song: from the artery on, and from its first beat again in the heart, fuller.
       for (let at; (at = (inHeart ? PARTS.heart : PARTS.song) + step * long) < until; step++) {
-        if (!inHeart && at >= PARTS.breath) break;
+        if (!inHeart && at >= PARTS.breath || at >= PARTS.held) break;
         const bar = Math.floor(step / 16) + (inHeart ? 4 : 0), s = step % 16;
         PIECES[set].play(bar, back ? 15 - s : s, weight, (cue, volume, how = {}) => {
-          if (how.beat && !(inHeart && step === 0)) push(at);
+          // In the heart the picture follows the build's own beats.
+          if (how.beat && !inHeart) push(at);
           if (!silent) voice(inHeart || how.beat ? bus : song, t0 + at, set, cue, { weight: size, ...how, gain: volume * (how.beat ? 0.85 : 0.6), way: back ? (how.way === 'back' ? 'forward' : 'back') : how.way });
         });
       }
@@ -212,6 +274,8 @@ function soundtrack(engine) {
 
     return {
       beats,
+      bang: PARTS.bang,
+      rest: PARTS.rest,
       time() {
         // A context that will not start must not leave the picture standing.
         if (!silent && !running() && perf() - began > 0.6 && last < 0.05) silent = true;
@@ -223,6 +287,7 @@ function soundtrack(engine) {
         done = true;
         clearInterval(timer);
         if (silent) return;
+        boom.disconnect();
         const now = context.currentTime;
         session(6);
         if (gentle) {
@@ -247,6 +312,7 @@ function soundtrack(engine) {
       stop() {
         done = true;
         clearInterval(timer);
+        if (!silent) boom.disconnect();
         if (!silent) { all.gain.setTargetAtTime(0, context.currentTime, 0.02); setTimeout(() => all.disconnect(), 300); session(0.4); }
       },
     };

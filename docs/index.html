@@ -589,7 +589,7 @@ function deepInk(canvas) {
 in vec2 at; void main() { gl_Position = vec4(at, 0, 1); }`;
   const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 res, cell, mouse, from, vp; uniform float dpr, T, flow, travel, mouseOn, pulseX, mid, hole, heart, squeeze, dark, gentle, near, dent, veil;
+uniform vec2 res, cell, mouse, from, vp; uniform float dpr, T, flow, travel, mouseOn, pulseX, mid, hole, heart, squeeze, burst, dark, gentle, near, dent, veil;
 uniform float waves[6], beats[8]; uniform vec4 quiet[10]; uniform sampler2D atlas; uniform int look;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
@@ -705,6 +705,28 @@ void main() {
   float wob = (noise(c * .02 + T * .5) - .5) * 60. * step(.001, hole);
   float dIn = length(c - from) + wob, rIn = hole * far;
   float dH = length(c - vp) + wob * step(.001, heart), rH = heart * heart * far * .75;
+  if (burst > 0.) {
+    // The heart in pieces, each thrown out from the middle at its own speed, with the page behind them.
+    vec2 mid_ = res * .5, d = c - mid_;
+    float out_ = burst * (2. - burst);
+    float lit_ = 0.;
+    for (int k = 0; k < 3; k++) {
+      float speed = 1.6 + 2.6 * float(k);
+      vec2 q = mid_ + d / (1. + out_ * speed);
+      float h = hash(floor(q / 26.) + float(k) * 7.);
+      if (h > .34 + burst * .66) lit_ = max(lit_, chamber(q) * (1.55 - burst * .5));
+    }
+    // And the shock of it, a ring of the brightest.
+    float ring = abs(length(d) - out_ * far * .8) / (14. + 60. * burst);
+    lit_ = max(lit_, (1. - ring) * (1. - burst));
+    float v = clamp(lit_, 0., 1.);
+    float id = floor(pow(v, .75) * 11.99), ink_ = texture(atlas, vec2((id + in_.x) / 12., in_.y)).a * smoothstep(.16, .34, v) * (1. - smoothstep(.55, 1., burst));
+    vec3 hot = mix(vec3(.855, .133, .235), vec3(1., .84, .8), smoothstep(.55, 1., v));
+    // One flash, red and short.
+    float flash = .42 * (1. - smoothstep(.04, .3, burst));
+    o = vec4(hot * ink_ + vec3(.55, .05, .12) * flash * (1. - ink_), ink_ + flash * (1. - ink_));
+    return;
+  }
   if (heart > 0. && dH < rH) { L = chamber(c); solid = 1.; }
   else if (hole > 0. && dIn < rIn) { L = tunnel(c); solid = 1.; }
   else {
@@ -741,7 +763,7 @@ void main() {
   gl.linkProgram(program); gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['res', 'cell', 'mouse', 'from', 'vp', 'dpr', 'T', 'flow', 'travel', 'mouseOn', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'dark', 'gentle', 'near', 'dent', 'veil', 'waves', 'beats', 'quiet', 'look'].map(n => [n, gl.getUniformLocation(program, n)]));
+  const U = Object.fromEntries(['res', 'cell', 'mouse', 'from', 'vp', 'dpr', 'T', 'flow', 'travel', 'mouseOn', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'burst', 'dark', 'gentle', 'near', 'dent', 'veil', 'waves', 'beats', 'quiet', 'look'].map(n => [n, gl.getUniformLocation(program, n)]));
   {
     const c = document.createElement('canvas'), w = 28, h = 44; c.width = MARKS.length * w; c.height = h;
     const g = c.getContext('2d'); g.font = `700 ${h * 0.98}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
@@ -765,7 +787,7 @@ void main() {
   function draw(s) {
     const [cw, ch] = LEVELS_OF_DETAIL[detail], fill = (a, n, other) => Float32Array.from({ length: n }, (_, i) => a[i] ?? other);
     gl.uniform2f(U.res, innerWidth, innerHeight); gl.uniform2f(U.cell, cw, ch); gl.uniform1f(U.dpr, canvas.scale_);
-    for (const k of ['flow', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'dark', 'gentle', 'near', 'dent', 'veil']) gl.uniform1f(U[k], s[k]);
+    for (const k of ['flow', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'burst', 'dark', 'gentle', 'near', 'dent', 'veil']) gl.uniform1f(U[k], s[k]);
     gl.uniform1f(U.T, s.T % 1000); gl.uniform1f(U.travel, s.travel % 1000);
     gl.uniform2f(U.mouse, ...(s.mouse ?? [-999, -999])); gl.uniform1f(U.mouseOn, s.mouse ? 1 : 0);
     gl.uniform2f(U.from, ...s.from); gl.uniform2f(U.vp, ...s.vp);
@@ -780,7 +802,9 @@ void main() {
 // engine above; what is the page's own is where it is placed, how muffled it is, and the room.
 
 /** When each part begins, in seconds from the press. */
-const PARTS = { opens: 2.4, through: 4.4, song: 4.8, breath: 10.6, heart: 11.3 };
+const PARTS = { opens: 2.4, through: 4.4, song: 4.8, breath: 10.6, heart: 11.3, held: 17.3, bang: 17.8, rest: 19.8 };
+/** The heart's beats as it builds, closer and closer, and never more than three in a second. */
+const BUILD = [12.15, 12.95, 13.65, 14.3, 14.9, 15.45, 15.95, 16.4, 16.8, 17.15];
 const NAMES = ['fabre', 'treat', 'bates', 'wallace', 'merian', 'ross'];
 const MUFFLED = 420, OPEN = 18000;
 
@@ -907,6 +931,25 @@ function soundtrack(engine) {
     voice(to, when + 0.22, set, 'close', { gain: gain * 0.6, rate: rate * 0.9 });
   }
 
+  /**
+   * The bang as one sound: four strong cues on top of each other, low and lower, brought up to nearly all there is.
+   * Each cue is small, and how loud they come out differs from set to set; this way the end is as loud in all three.
+   */
+  async function loud(set, way) {
+    const parts = [['tap', 0.3, 1], ['tap', 0.55, 0.65], ['close', 0.42, 0.75], ['error', 0.5, 0.55]];
+    const made_ = await Promise.all(parts.map(([cue]) => { const one = buffer(set, cue, { weight: 'strong', way, key: 'letter', who: '' }); return one.ready ?? one.later; }));
+    const out = new Float32Array(Math.max(...parts.map(([, rate], k) => Math.floor(made_[k].length / rate))));
+    parts.forEach(([, rate, gain], k) => {
+      const x = made_[k].getChannelData(0);
+      for (let i = 0; i < out.length; i++) { const at = i * rate, n = Math.floor(at); if (n + 1 < x.length) out[i] += (x[n] + (x[n + 1] - x[n]) * (at - n)) * gain; }
+    });
+    let top = 0;
+    for (const v of out) top = Math.max(top, Math.abs(v));
+    const b = context.createBuffer(1, out.length, 48000);
+    b.copyToChannel(out.map((v) => v / (top || 1) * 0.82), 0);
+    return b;
+  }
+
   /** At rest, through a stethoscope: far off and muffled. */
   function beat(set) {
     if (!running()) return;
@@ -921,7 +964,9 @@ function soundtrack(engine) {
   function journey({ set, weight, back }) {
     const began = perf(), beats = [];
     let t0 = context ? context.currentTime + 0.02 : 0, silent = !context, last = 0, step = 0, rush = 0, cell = 4.6, done = false, inHeart = false;
-    let all, wall, bus, song, air, send;
+    let all, wall, bus, song, air, send, boom, burst, hit = null, gone = false;
+    const climb = [...BUILD];
+    const way = back ? 'back' : 'forward';
     const clock = () => context.currentTime - t0;
     if (!silent) {
       session();
@@ -945,6 +990,19 @@ function soundtrack(engine) {
       g(bus.gain, 0.06, PARTS.breath, 0.1);
       g(bus.gain, 1, PARTS.heart - 0.02, 0.01);
       g(send.gain, 0.55, PARTS.heart - 0.02, 0.01);
+      // The build stays under, to leave room for the bang, and rises all the way. Then nearly nothing.
+      bus.gain.setTargetAtTime(0.5, t0 + PARTS.heart + 0.6, 0.2);
+      bus.gain.setTargetAtTime(0.72, t0 + 13.5, 1.6);
+      g(bus.gain, 0.02, PARTS.held, 0.05);
+      g(air.gain, 0.02, PARTS.held, 0.05);
+      g(send.gain, 0.05, PARTS.held, 0.05);
+      // The bang goes past the limiter, which would flatten it, into the room and straight out.
+      boom = node(context.destination, 1);
+      burst = context.createConvolver();
+      burst.buffer = room;
+      const echo = node(boom, 0.7);
+      burst.connect(echo);
+      hit = loud(set, way);
       for (const [cue, w] of [['tap', 'strong'], ['close', 'normal'], ['close', 'strong']]) buffer(set, cue, { weight: w, way: 'forward', key: 'letter', who: '' });
     }
     const size = ['subtle', 'normal', 'strong'][weight], pace = [0.86, 1, 1.1][weight], long = 60 / (PIECES[set].bpm * pace) / 4;
@@ -952,18 +1010,43 @@ function soundtrack(engine) {
     const early = [0.4, 1.55, 2.65, 3.65, 4.5].map((at) => ({ at, gain: 0.55 + at * 0.09 }));
     const push = (at) => { beats.push(at); if (beats.length > 24) beats.shift(); };
 
+    /** The heart bursts: everything at once, then the room, and one soft beat to end on. */
+    function bang() {
+      gone = true;
+      if (silent) return;
+      const at = t0 + PARTS.bang;
+      hit.then((one) => {
+        for (const to of [boom, burst]) {
+          const source = context.createBufferSource();
+          source.buffer = one;
+          source.connect(to);
+          source.start(Math.max(at, context.currentTime));
+        }
+      });
+      thud(muffle(boom, MUFFLED * 3), t0 + PARTS.rest + 0.15, set, 0.22);
+      const old = [all, boom];
+      setTimeout(() => { for (const n of old) n.disconnect(); }, (PARTS.rest + 3.5 - clock()) * 1000);
+    }
+
     /** Hands over what is due in the next third of a second. */
     function ahead() {
       if (done) return;
       const now = silent ? perf() - began : clock(), until = now + 0.3;
+      if (gone) return;
+      while (climb.length && climb[0] < until) {
+        const at = climb.shift(), up = (at - PARTS.heart) / 6;
+        push(at);
+        if (!silent) thud(bus, t0 + at, set, 0.7 + 0.45 * up, 0.5 + 0.22 * up);
+      }
+      if (until > PARTS.bang) { bang(); return; }
       while (early.length && early[0].at < until) {
         const { at, gain } = early.shift();
         push(at);
         if (!silent) thud(bus, t0 + at, set, gain);
       }
       // The blood going past: the same breath of a cue, over and over, swelling on each beat and with the speed.
-      for (; PARTS.opens + rush * 0.13 < until; rush++) {
-        const at = PARTS.opens + rush * 0.13, fast = Math.min(1, (at - PARTS.opens) / 5), on = beats.some((b) => at >= b - 0.02 && at < b + 0.2);
+      for (; PARTS.opens + rush * 0.13 < Math.min(until, PARTS.held); rush++) {
+        const at = PARTS.opens + rush * 0.13, fast = Math.min(1, (at - PARTS.opens) / 5) + Math.max(0, (at - PARTS.heart) / 6), on = beats.some((b) => at >= b - 0.02 && at < b + 0.2);
         if (!silent) voice(air, t0 + at, 'blood', 'navigate', { weight: 'subtle', rate: 0.28 + fast * 0.3 + Math.random() * 0.08, gain: on ? 1.1 : 0.45, pan: Math.random() * 1.2 - 0.6 });
       }
       // Cells going by, on one side and the other.
@@ -977,10 +1060,11 @@ function soundtrack(engine) {
       }
       // The song: from the artery on, and from its first beat again in the heart, fuller.
       for (let at; (at = (inHeart ? PARTS.heart : PARTS.song) + step * long) < until; step++) {
-        if (!inHeart && at >= PARTS.breath) break;
+        if (!inHeart && at >= PARTS.breath || at >= PARTS.held) break;
         const bar = Math.floor(step / 16) + (inHeart ? 4 : 0), s = step % 16;
         PIECES[set].play(bar, back ? 15 - s : s, weight, (cue, volume, how = {}) => {
-          if (how.beat && !(inHeart && step === 0)) push(at);
+          // In the heart the picture follows the build's own beats.
+          if (how.beat && !inHeart) push(at);
           if (!silent) voice(inHeart || how.beat ? bus : song, t0 + at, set, cue, { weight: size, ...how, gain: volume * (how.beat ? 0.85 : 0.6), way: back ? (how.way === 'back' ? 'forward' : 'back') : how.way });
         });
       }
@@ -990,6 +1074,8 @@ function soundtrack(engine) {
 
     return {
       beats,
+      bang: PARTS.bang,
+      rest: PARTS.rest,
       time() {
         // A context that will not start must not leave the picture standing.
         if (!silent && !running() && perf() - began > 0.6 && last < 0.05) silent = true;
@@ -1001,6 +1087,7 @@ function soundtrack(engine) {
         done = true;
         clearInterval(timer);
         if (silent) return;
+        boom.disconnect();
         const now = context.currentTime;
         session(6);
         if (gentle) {
@@ -1025,6 +1112,7 @@ function soundtrack(engine) {
       stop() {
         done = true;
         clearInterval(timer);
+        if (!silent) boom.disconnect();
         if (!silent) { all.gain.setTargetAtTime(0, context.currentTime, 0.02); setTimeout(() => all.disconnect(), 300); session(0.4); }
       },
     };
@@ -1089,7 +1177,8 @@ function begin(at, touch) {
 
 /** Let go. Early on the skin only closes again. */
 function end() {
-  if (!held || held.over !== null) return;
+  if (!held || held.over !== null || held.banged) return;
+  if (held.sound.time() >= held.sound.bang) return;
   const t = held.sound.time(), gentle = calm.matches || t < 3.2;
   held.over = t; held.gentle = gentle; held.ended = performance.now();
   held.was = moment(t);
@@ -1114,13 +1203,16 @@ function stop() {
 
 /** What the journey looks like `t` seconds in. */
 function moment(t) {
-  if (calm.matches) return { near: 0, hole: 0, heart: 0, veil: 0, gentle: 0.45 * ease(t / 3), speed: 0 };
+  // The heart builds, holds its breath, and bursts: how far along each is.
+  const build = Math.min(1, Math.max(0, (t - 11.3) / 6)), breath = ease((t - 17.3) / 0.3), after = t - 17.8;
+  if (calm.matches) return { near: 0, hole: 0, heart: 0, veil: 0, gentle: (0.45 * ease(t / 3) + 0.4 * build) * (1 - ease(after / 1.6)), speed: 0, build: 0, breath: 0, burst: 0 };
   return {
     near: ease(t / 3.6), veil: 0.66 * ease((t - 0.2) / 3.4), gentle: 0,
     // Slow to open, then it takes you.
     hole: Math.min(1, Math.max(0, (t - 2.4) / 2) ** 2.4),
     heart: ease((t - 10.8) / 1.1),
     speed: 0.2 + 3.4 * ease((t - 3) / 5),
+    build, breath, burst: after < 0 ? 0 : Math.min(1, after / 1.1 + 0.02),
   };
 }
 
@@ -1134,7 +1226,14 @@ function fly(t, passed, m) {
   const gone = held.over === null ? 0 : t - held.over;
   for (const w of held.words) {
     let x = w.x, y = w.y + slid, size = 1, seen = 1;
-    if (held.over === null) {
+    if (held.banged) {
+      // Thrown out past the edges from the middle, then home.
+      const since = t - held.sound.bang, out = 1 - (1 - Math.min(1, since / 0.3)) ** 3, home = ease((since - 0.45) / 1.3);
+      const dx = (w.sx ?? x) + w.w / 2 - mx || Math.cos(w.a), dy = (w.sy ?? y) + w.h / 2 - my || Math.sin(w.a);
+      const reach = Math.hypot(innerWidth, innerHeight) * (0.55 + w.ring * 0.35) / Math.hypot(dx, dy);
+      const fx = (w.sx ?? x) + dx * reach * out, fy = (w.sy ?? y) + dy * reach * out;
+      x = fx + (x - fx) * home; y = fy + (y - fy) * home; size = 1 + 0.8 * out * (1 - home);
+    } else if (held.over === null) {
       const loose = 3.5 * ease((t - 0.8) / 2);
       x += Math.sin(t * 5 + w.shake) * loose; y += Math.cos(t * 4 + w.shake * 2) * loose;
       // Drawn off as the skin opens.
@@ -1148,8 +1247,10 @@ function fly(t, passed, m) {
       x += (tx - x) * off; y += (ty - y) * off; size = 1 + (ts - 1) * off; seen = 1 + (tseen - 1) * off;
       // In the heart, all of them, circling.
       if (m.heart > 0) {
-        w.turn = (w.turn ?? w.a) + passed * (0.25 + w.ring * 0.3) * m.heart * (held.back ? -1 : 1);
-        const hx = mx + Math.cos(w.turn) * w.ring * innerWidth * (0.4 - beat * 0.02) - w.w / 2, hy = my + Math.sin(w.turn) * w.ring * innerHeight * (0.38 - beat * 0.02) - w.h / 2;
+        // As it builds they circle faster and closer, and at the held breath they are all but in the middle.
+        w.turn = (w.turn ?? w.a) + passed * (0.25 + w.ring * 0.3) * (1 + 5 * m.build * m.build) * (1 - m.breath) * m.heart * (held.back ? -1 : 1);
+        const tight = (1 - 0.4 * m.build) * (1 - 0.8 * m.breath);
+        const hx = mx + Math.cos(w.turn) * w.ring * tight * innerWidth * (0.4 - beat * 0.02) - w.w / 2, hy = my + Math.sin(w.turn) * w.ring * tight * innerHeight * (0.38 - beat * 0.02) - w.h / 2;
         x += (hx - x) * m.heart; y += (hy - y) * m.heart; size += (1 - size) * m.heart; seen += (1 - seen) * m.heart;
       }
       w.sx = x; w.sy = y; w.ssize = size; w.sseen = seen;
@@ -1191,7 +1292,7 @@ function paint(now) {
     flow, travel: 0, T: now / 1000, mouse, pulseX: calm.matches ? -999 : ((now / 1000 * 210) % (innerWidth + 900)) - 400,
     // Across the whole header, and where that is all words, on a phone, in the room left under them.
     mid: wide ? header.top + header.height * 0.56 : box.y + box.height * 0.4,
-    hole: 0, heart: 0, squeeze: 0, dark: 0, gentle: 0, near: 0, dent: 0, veil: 0,
+    hole: 0, heart: 0, squeeze: 0, burst: 0, dark: 0, gentle: 0, near: 0, dent: 0, veil: 0,
     from: [box.x + box.width / 2, box.y + box.height * 0.45], vp: middle, beats: [], waves: calm.matches ? [] : waves.map(at => (now - at) / 1000 * 900 - 100),
     quiet: hushed(now), look: ['blood', 'chimes', 'midge'].indexOf(held ? held.set : bruitSet()),
   };
@@ -1200,6 +1301,12 @@ function paint(now) {
     const ages = held.sound.beats.map(at => t - at);
     held.beat = Math.max(0, ...ages.filter(a => a > -0.09 && a < 1.5).map(swell));
     for (const at of held.sound.beats) if (at > held.lit && at <= t && held.over === null) { held.lit = at; off.push((t - at) * 1000); }
+    if (held.over === null && !held.banged && t >= held.sound.bang) {
+      // The end comes by itself. Nothing more is asked of whoever is holding.
+      held.banged = true;
+      off.push((t - held.sound.bang) * 1000);
+      document.documentElement.classList.remove('singing');
+    }
     if (held.over !== null) {
       const gone = t - held.over;
       if (held.gentle) { const left = 1 - ease(gone / 0.7); for (const k of ['near', 'veil', 'hole', 'gentle']) m[k] *= left; held.beat *= left; }
@@ -1208,7 +1315,9 @@ function paint(now) {
     }
     held.travel += passed * m.speed;
     Object.assign(s, { near: m.near, veil: m.veil, hole: m.hole, heart: m.heart, gentle: m.gentle, travel: held.travel });
-    s.squeeze = calm.matches ? 0 : held.beat;
+    // Each beat of the build closes the walls further, and the held breath draws them right in.
+    s.squeeze = calm.matches ? 0 : held.banged ? 0 : Math.max(held.beat * (1 + 1.3 * m.build), 2.7 * m.breath);
+    s.burst = m.burst ?? 0;
     s.dent = calm.matches ? 0 : held.beat * Math.min(1, t * 1.4) * (1 - m.hole);
     s.beats = calm.matches ? [] : ages.filter(a => a >= 0 && a < 2.5).slice(-8);
     s.from = held.at;
@@ -1219,8 +1328,8 @@ function paint(now) {
     if (!calm.matches && !held.words.length && !held.blocks.length && t > 0.7 && held.over === null) lift();
     fly(t, passed, m);
     // Once through the wall the page is gone from behind, so that none of it shows round a phone's own bars.
-    document.documentElement.classList.toggle('through', m.hole >= 1);
-    if (held.over !== null && t - held.over > (held.gentle ? 0.8 : 1.9) || held.over !== null && now - held.ended > 4000) finish();
+    document.documentElement.classList.toggle('through', m.hole >= 1 && !held.banged);
+    if (held.over !== null && t - held.over > (held.gentle ? 0.8 : 1.9) || held.over !== null && now - held.ended > 4000 || held.banged && t >= held.sound.rest) finish();
   } else if (!calm.matches) {
     flow += passed * 26;
     // At rest the stethoscope hears it, once something has been pressed.
@@ -1255,12 +1364,13 @@ const empty = t => t === artery || artery.contains(t) || !t.closest?.('a, button
 let waiting = 0, sang = false, pressed = false, touched = false, tapping = false;
 const press = at => { hear(); sang = false; pressed = true; clearTimeout(waiting); waiting = setTimeout(() => { sang = true; begin(at); }, 320); };
 const release = () => { clearTimeout(waiting); waiting = 0; pressed = false; end(); };
-const one = () => { waves.push(performance.now()); sing(songs[song++ % songs.length]); };
+// Nothing answers while a journey is still coming to its end.
+const one = () => { if (held) return; waves.push(performance.now()); sing(songs[song++ % songs.length]); };
 addEventListener('pointerdown', e => {
   touched = e.pointerType === 'touch';
-  if (touched) { tapping = Boolean(held && held.over === null); return; }
+  if (touched) { tapping = Boolean(held && held.over === null && !held.banged); return; }
   pointer = [e.clientX, e.clientY];
-  if (!e.isPrimary || e.button || !empty(e.target)) return;
+  if (held || !e.isPrimary || e.button || !empty(e.target)) return;
   press([e.clientX, e.clientY]);
   if (artery.contains(e.target)) artery.setPointerCapture(e.pointerId); else e.preventDefault();
 });
@@ -1275,7 +1385,7 @@ addEventListener('pointerup', e => {
 for (const type of ['pointercancel', 'blur']) addEventListener(type, e => { if (e.pointerType !== 'touch' && !held?.touch) release(); });
 addEventListener('scroll', () => { if (waiting && !sang) { clearTimeout(waiting); pressed = false; } }, { passive: true });
 // While in, a finger does not scroll the page away.
-addEventListener('touchmove', e => { if (held && held.over === null) e.preventDefault(); }, { passive: false });
+addEventListener('touchmove', e => { if (held && held.over === null && !held.banged) e.preventDefault(); }, { passive: false });
 artery.addEventListener('contextmenu', e => e.preventDefault());
 artery.addEventListener('click', e => {
   if (touched && e.detail) {

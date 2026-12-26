@@ -11,7 +11,7 @@ function deepInk(canvas) {
 in vec2 at; void main() { gl_Position = vec4(at, 0, 1); }`;
   const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 res, cell, mouse, from, vp; uniform float dpr, T, flow, travel, mouseOn, pulseX, mid, hole, heart, squeeze, dark, gentle, near, dent, veil;
+uniform vec2 res, cell, mouse, from, vp; uniform float dpr, T, flow, travel, mouseOn, pulseX, mid, hole, heart, squeeze, burst, dark, gentle, near, dent, veil;
 uniform float waves[6], beats[8]; uniform vec4 quiet[10]; uniform sampler2D atlas; uniform int look;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
@@ -127,6 +127,28 @@ void main() {
   float wob = (noise(c * .02 + T * .5) - .5) * 60. * step(.001, hole);
   float dIn = length(c - from) + wob, rIn = hole * far;
   float dH = length(c - vp) + wob * step(.001, heart), rH = heart * heart * far * .75;
+  if (burst > 0.) {
+    // The heart in pieces, each thrown out from the middle at its own speed, with the page behind them.
+    vec2 mid_ = res * .5, d = c - mid_;
+    float out_ = burst * (2. - burst);
+    float lit_ = 0.;
+    for (int k = 0; k < 3; k++) {
+      float speed = 1.6 + 2.6 * float(k);
+      vec2 q = mid_ + d / (1. + out_ * speed);
+      float h = hash(floor(q / 26.) + float(k) * 7.);
+      if (h > .34 + burst * .66) lit_ = max(lit_, chamber(q) * (1.55 - burst * .5));
+    }
+    // And the shock of it, a ring of the brightest.
+    float ring = abs(length(d) - out_ * far * .8) / (14. + 60. * burst);
+    lit_ = max(lit_, (1. - ring) * (1. - burst));
+    float v = clamp(lit_, 0., 1.);
+    float id = floor(pow(v, .75) * 11.99), ink_ = texture(atlas, vec2((id + in_.x) / 12., in_.y)).a * smoothstep(.16, .34, v) * (1. - smoothstep(.55, 1., burst));
+    vec3 hot = mix(vec3(.855, .133, .235), vec3(1., .84, .8), smoothstep(.55, 1., v));
+    // One flash, red and short.
+    float flash = .42 * (1. - smoothstep(.04, .3, burst));
+    o = vec4(hot * ink_ + vec3(.55, .05, .12) * flash * (1. - ink_), ink_ + flash * (1. - ink_));
+    return;
+  }
   if (heart > 0. && dH < rH) { L = chamber(c); solid = 1.; }
   else if (hole > 0. && dIn < rIn) { L = tunnel(c); solid = 1.; }
   else {
@@ -163,7 +185,7 @@ void main() {
   gl.linkProgram(program); gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['res', 'cell', 'mouse', 'from', 'vp', 'dpr', 'T', 'flow', 'travel', 'mouseOn', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'dark', 'gentle', 'near', 'dent', 'veil', 'waves', 'beats', 'quiet', 'look'].map(n => [n, gl.getUniformLocation(program, n)]));
+  const U = Object.fromEntries(['res', 'cell', 'mouse', 'from', 'vp', 'dpr', 'T', 'flow', 'travel', 'mouseOn', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'burst', 'dark', 'gentle', 'near', 'dent', 'veil', 'waves', 'beats', 'quiet', 'look'].map(n => [n, gl.getUniformLocation(program, n)]));
   {
     const c = document.createElement('canvas'), w = 28, h = 44; c.width = MARKS.length * w; c.height = h;
     const g = c.getContext('2d'); g.font = `700 ${h * 0.98}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
@@ -187,7 +209,7 @@ void main() {
   function draw(s) {
     const [cw, ch] = LEVELS_OF_DETAIL[detail], fill = (a, n, other) => Float32Array.from({ length: n }, (_, i) => a[i] ?? other);
     gl.uniform2f(U.res, innerWidth, innerHeight); gl.uniform2f(U.cell, cw, ch); gl.uniform1f(U.dpr, canvas.scale_);
-    for (const k of ['flow', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'dark', 'gentle', 'near', 'dent', 'veil']) gl.uniform1f(U[k], s[k]);
+    for (const k of ['flow', 'pulseX', 'mid', 'hole', 'heart', 'squeeze', 'burst', 'dark', 'gentle', 'near', 'dent', 'veil']) gl.uniform1f(U[k], s[k]);
     gl.uniform1f(U.T, s.T % 1000); gl.uniform1f(U.travel, s.travel % 1000);
     gl.uniform2f(U.mouse, ...(s.mouse ?? [-999, -999])); gl.uniform1f(U.mouseOn, s.mouse ? 1 : 0);
     gl.uniform2f(U.from, ...s.from); gl.uniform2f(U.vp, ...s.vp);
